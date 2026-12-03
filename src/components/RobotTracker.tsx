@@ -1,5 +1,5 @@
 import { useReducedMotion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
 
 const OUTER_TICKS = Array.from({ length: 60 }, (_, idx) => idx);
@@ -40,7 +40,6 @@ interface RibbonPoint {
 export function RobotTracker() {
   const { theme, robotStyle, beamEnabled, robotVisible, flightFollow } = useTheme();
   const shouldReduceMotion = useReducedMotion();
-  const [finePointer, setFinePointer] = useState(false);
 
   const themeRef = useRef(theme);
   const beamEnabledRef = useRef(beamEnabled);
@@ -140,23 +139,20 @@ export function RobotTracker() {
   const ribbonRef = useRef<RibbonPoint[]>([]);
 
   useEffect(() => {
-    const mq = window.matchMedia('(pointer: fine)');
-    const update = () => setFinePointer(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    if (!robotVisible || !finePointer || shouldReduceMotion) return;
+    if (!robotVisible || shouldReduceMotion) return;
 
     const canvas = beamCanvasRef.current;
     const ctx = canvas?.getContext('2d');
 
     if (!flyPos.current.initialized) {
+      const isMobile = window.innerWidth < 640;
       flyPos.current = {
-        x: Math.max(150, window.innerWidth - 175),
-        y: Math.max(160, window.innerHeight - 235),
+        x: isMobile
+          ? Math.max(105, window.innerWidth - 105)
+          : Math.max(150, window.innerWidth - 175),
+        y: isMobile
+          ? Math.max(140, window.innerHeight - 165)
+          : Math.max(160, window.innerHeight - 235),
         initialized: true,
       };
     }
@@ -224,6 +220,10 @@ export function RobotTracker() {
         let targetX: number;
         let targetY: number;
 
+        const isMobile = vw < 640;
+        const restOffsetX = isMobile ? 105 : 178;
+        const restOffsetY = isMobile ? 160 : 225;
+
         if (isFollowing && pointerActive) {
           const standoffX = pointerPos.current.x > vw - 290 ? -158 : 158;
           const standoffY = pointerPos.current.y > vh - 210 ? -105 : 74;
@@ -231,12 +231,12 @@ export function RobotTracker() {
           targetY = Math.max(130, Math.min(vh - 145, pointerPos.current.y + standoffY));
         } else if (!isFollowing) {
           // Normal resting station in lower-right corner while eyes keep tracking the cursor
-          targetX = Math.max(150, vw - 178);
-          targetY = Math.max(160, vh - 225) + Math.sin(time * 0.85) * 3;
+          targetX = Math.max(isMobile ? 105 : 150, vw - restOffsetX);
+          targetY = Math.max(isMobile ? 140 : 160, vh - restOffsetY) + Math.sin(time * 0.85) * 3;
         } else {
           // Graceful idle hover patrol when pointer has not entered yet
-          targetX = vw - 178 + Math.cos(time * 0.45) * 20;
-          targetY = vh - 225 + Math.sin(time * 0.9) * 12;
+          targetX = vw - restOffsetX + Math.cos(time * 0.45) * (isMobile ? 10 : 20);
+          targetY = vh - restOffsetY + Math.sin(time * 0.9) * (isMobile ? 8 : 12);
         }
 
         flyVel.current.x = (flyVel.current.x + (targetX - flyPos.current.x) * 0.024) * 0.84;
@@ -940,7 +940,7 @@ export function RobotTracker() {
       window.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('mouseleave', handlePointerLeave);
     };
-  }, [robotVisible, finePointer, shouldReduceMotion]);
+  }, [robotVisible, shouldReduceMotion]);
 
   if (!robotVisible) {
     return null;
@@ -953,7 +953,7 @@ export function RobotTracker() {
   return (
     <>
       {/* Full-Viewport Flight Wake Contrails, Photonic Beam & Target Reticle Canvas */}
-      {finePointer && !shouldReduceMotion && (
+      {!shouldReduceMotion && (
         <canvas
           ref={beamCanvasRef}
           aria-hidden="true"
@@ -966,88 +966,168 @@ export function RobotTracker() {
         ref={containerRef}
         aria-hidden="true"
         style={{ transform: 'translate3d(calc(100vw - 305px), calc(100vh - 365px), 0)' }}
-        className="pointer-events-none fixed left-0 top-0 z-30 hidden md:block select-none opacity-95 will-change-transform"
+        className="pointer-events-none fixed left-0 top-0 z-30 block select-none opacity-95 will-change-transform"
       >
         <svg
           viewBox="-260 -280 520 580"
-          className="aspect-[520/580] w-[215px] md:w-[235px] lg:w-[260px] xl:w-[285px] overflow-visible drop-shadow-[0_26px_48px_rgba(0,0,0,0.78)]"
+          className="aspect-[520/580] w-[172px] sm:w-[205px] md:w-[235px] lg:w-[260px] xl:w-[285px] overflow-visible drop-shadow-[0_28px_46px_rgba(0,0,0,0.85)]"
         >
           <defs>
-            <linearGradient id="hiArmor" x1="10%" y1="0%" x2="90%" y2="100%">
-              <stop offset="0%" stopColor={theme.secondary} stopOpacity="0.48" />
-              <stop offset="28%" stopColor={theme.bgMain} />
-              <stop offset="68%" stopColor={theme.bgDeep} />
-              <stop offset="100%" stopColor="#04070D" />
+            {/* 3D Metallic Crimson Lacquer Armor Gradients */}
+            <linearGradient id="mkRedBody" x1="12%" y1="0%" x2="88%" y2="100%">
+              <stop offset="0%" stopColor="#FF6B61" />
+              <stop offset="14%" stopColor="#D61A25" />
+              <stop offset="48%" stopColor="#9E0B15" />
+              <stop offset="82%" stopColor="#540309" />
+              <stop offset="100%" stopColor="#1D0103" />
             </linearGradient>
 
-            <linearGradient id="hiCarbon" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#131924" />
-              <stop offset="100%" stopColor="#030508" />
+            <linearGradient id="mkRedCyl" x1="0%" y1="15%" x2="100%" y2="25%">
+              <stop offset="0%" stopColor="#260104" />
+              <stop offset="18%" stopColor="#7A0710" />
+              <stop offset="38%" stopColor="#D61C27" />
+              <stop offset="50%" stopColor="#FF7A70" />
+              <stop offset="64%" stopColor="#C1121E" />
+              <stop offset="86%" stopColor="#61040B" />
+              <stop offset="100%" stopColor="#1F0103" />
             </linearGradient>
 
-            <linearGradient id="hiBevel" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={theme.accentLight} stopOpacity="0.48" />
-              <stop offset="45%" stopColor={theme.secondary} stopOpacity="0.22" />
-              <stop offset="100%" stopColor={theme.bgDeep} stopOpacity="0.96" />
+            <linearGradient id="mkRedPanel" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stopColor="#F23B40" />
+              <stop offset="28%" stopColor="#B8111C" />
+              <stop offset="72%" stopColor="#6B050C" />
+              <stop offset="100%" stopColor="#290105" />
             </linearGradient>
 
-            <linearGradient id="hiStarkGold" x1="15%" y1="0%" x2="85%" y2="100%">
-              <stop offset="0%" stopColor={theme.accentSoft} stopOpacity="0.92" />
-              <stop offset="32%" stopColor={theme.accentLight} stopOpacity="0.86" />
-              <stop offset="68%" stopColor={theme.accent} stopOpacity="0.84" />
-              <stop offset="100%" stopColor={theme.bgDeep} stopOpacity="0.95" />
+            <linearGradient id="mkRedDeep" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#5C050B" />
+              <stop offset="55%" stopColor="#2E0206" />
+              <stop offset="100%" stopColor="#120002" />
             </linearGradient>
 
-            <linearGradient id="hiSpecular" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.34" />
-              <stop offset="45%" stopColor={theme.accentSoft} stopOpacity="0.14" />
-              <stop offset="100%" stopColor={theme.bgDeep} stopOpacity="0" />
+            {/* 24k Brushed Gold-Titanium Cylindrical Gradients */}
+            <linearGradient id="mkGoldCyl" x1="0%" y1="12%" x2="100%" y2="22%">
+              <stop offset="0%" stopColor="#3B2303" />
+              <stop offset="16%" stopColor="#8F5E12" />
+              <stop offset="36%" stopColor="#DFAF42" />
+              <stop offset="49%" stopColor="#FFF5C2" />
+              <stop offset="63%" stopColor="#CE9428" />
+              <stop offset="86%" stopColor="#6E460A" />
+              <stop offset="100%" stopColor="#2E1B02" />
             </linearGradient>
 
-            <linearGradient id="hiFeatherPrimary" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor={theme.accentLight} stopOpacity="0.78" />
-              <stop offset="52%" stopColor={theme.secondary} stopOpacity="0.38" />
-              <stop offset="100%" stopColor={theme.bgDeep} stopOpacity="0.94" />
+            <linearGradient id="mkGoldDome" x1="20%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stopColor="#FFF8D6" />
+              <stop offset="22%" stopColor="#F4CA60" />
+              <stop offset="54%" stopColor="#C88E22" />
+              <stop offset="82%" stopColor="#7C510B" />
+              <stop offset="100%" stopColor="#382203" />
             </linearGradient>
 
-            <linearGradient id="hiFeatherCovert" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor={theme.accent} stopOpacity="0.72" />
-              <stop offset="100%" stopColor={theme.bgMain} stopOpacity="0.95" />
+            <linearGradient id="mkGoldFace" x1="25%" y1="0%" x2="75%" y2="100%">
+              <stop offset="0%" stopColor="#FFF9DA" />
+              <stop offset="28%" stopColor="#F5CC62" />
+              <stop offset="62%" stopColor="#C98F24" />
+              <stop offset="88%" stopColor="#7A4F0B" />
+              <stop offset="100%" stopColor="#422804" />
             </linearGradient>
 
-            <linearGradient id="hiFeatherPlume" x1="0%" y1="100%" x2="0%" y2="0%">
-              <stop offset="0%" stopColor={theme.bgDeep} stopOpacity="0.9" />
-              <stop offset="55%" stopColor={theme.accent} stopOpacity="0.58" />
-              <stop offset="100%" stopColor={theme.accentSoft} stopOpacity="0.88" />
+            {/* Dark Titanium & Machined Silver Exoskeleton Gradients */}
+            <linearGradient id="mkTitanium" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#3B4554" />
+              <stop offset="30%" stopColor="#1E242E" />
+              <stop offset="70%" stopColor="#10141B" />
+              <stop offset="100%" stopColor="#05070A" />
             </linearGradient>
 
-            <radialGradient id="hiAura" cx="50%" cy="46%" r="52%">
-              <stop offset="0%" stopColor={theme.accent} stopOpacity="0.26" />
-              <stop offset="55%" stopColor={theme.secondary} stopOpacity="0.1" />
-              <stop offset="100%" stopColor={theme.bgMain} stopOpacity="0" />
+            <linearGradient id="mkSilverBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#F8FAFC" />
+              <stop offset="25%" stopColor="#CBD5E1" />
+              <stop offset="55%" stopColor="#64748B" />
+              <stop offset="82%" stopColor="#334155" />
+              <stop offset="100%" stopColor="#0F172A" />
+            </linearGradient>
+
+            {/* Studio Specular Reflection & Ambient Occlusion */}
+            <linearGradient id="mkSpecular" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.52" />
+              <stop offset="40%" stopColor="#FFE8D6" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            </linearGradient>
+
+            <linearGradient id="mkGoldSpecular" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.68" />
+              <stop offset="35%" stopColor="#FFF4B8" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#FFF4B8" stopOpacity="0" />
+            </linearGradient>
+
+            <linearGradient id="mkFeatherPrimary" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#E6B84C" />
+              <stop offset="32%" stopColor="#B8111C" />
+              <stop offset="78%" stopColor="#5C050B" />
+              <stop offset="100%" stopColor="#1B0204" />
+            </linearGradient>
+
+            <linearGradient id="mkFeatherCovert" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#FFF2B2" />
+              <stop offset="45%" stopColor="#C88E22" />
+              <stop offset="100%" stopColor="#4A2D05" />
+            </linearGradient>
+
+            {/* Ambient Aura & Electric Blue LED / Arc Reactor Glows */}
+            <radialGradient id="mkAura" cx="50%" cy="46%" r="52%">
+              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.22" />
+              <stop offset="42%" stopColor="#B8111C" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#0B111F" stopOpacity="0" />
             </radialGradient>
 
-            <radialGradient id="hiReactorGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={theme.accentSoft} stopOpacity="0.98" />
-              <stop offset="46%" stopColor={theme.accentLight} stopOpacity="0.62" />
-              <stop offset="100%" stopColor={theme.accent} stopOpacity="0" />
+            <radialGradient id="mkReactorAmbient" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#E0F7FF" stopOpacity="0.95" />
+              <stop offset="28%" stopColor="#38BDF8" stopOpacity="0.72" />
+              <stop offset="62%" stopColor="#0284C7" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#0369A1" stopOpacity="0" />
             </radialGradient>
 
-            <linearGradient id="hiVisorGlass" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#03050A" />
-              <stop offset="65%" stopColor={theme.bgDeep} />
-              <stop offset="100%" stopColor={theme.secondary} stopOpacity="0.24" />
+            <radialGradient id="mkReactorCore" cx="50%" cy="48%" r="52%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="36%" stopColor="#CFFAFE" />
+              <stop offset="72%" stopColor="#38BDF8" />
+              <stop offset="100%" stopColor="#0284C7" />
+            </radialGradient>
+
+            <linearGradient id="mkBlueLED" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="45%" stopColor="#BAE6FD" />
+              <stop offset="100%" stopColor="#0EA5E9" />
             </linearGradient>
 
-            <linearGradient id="hiBootThruster" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor={theme.accentSoft} stopOpacity="0.95" />
-              <stop offset="45%" stopColor={theme.accentLight} stopOpacity="0.52" />
-              <stop offset="100%" stopColor={theme.accent} stopOpacity="0" />
+            <linearGradient id="mkBootThruster" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+              <stop offset="25%" stopColor="#BAE6FD" stopOpacity="0.88" />
+              <stop offset="60%" stopColor="#38BDF8" stopOpacity="0.48" />
+              <stop offset="100%" stopColor="#0284C7" stopOpacity="0" />
             </linearGradient>
+
+            {/* Lightweight LED Bloom Filters */}
+            <filter id="mkBlueBloom" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="3.8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <filter id="mkEyeBloom" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="2.1" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
           </defs>
 
           {/* Subtle Atmospheric Flight Aura */}
-          <ellipse cx="0" cy="-16" rx="220" ry="255" fill="url(#hiAura)" />
+          <ellipse cx="0" cy="-16" rx="220" ry="255" fill="url(#mkAura)" />
 
           {/* Back Telemetry Gyroscope Halos */}
           {!isStealth && (
@@ -1058,8 +1138,8 @@ export function RobotTracker() {
                   cy="0"
                   r={showOrbital ? '184' : '158'}
                   fill="none"
-                  stroke={theme.secondary}
-                  strokeOpacity="0.22"
+                  stroke="#38BDF8"
+                  strokeOpacity="0.18"
                   strokeWidth="1"
                 />
                 {OUTER_TICKS.map((tick) => {
@@ -1074,9 +1154,9 @@ export function RobotTracker() {
                       y1={innerR * Math.sin(angle)}
                       x2={outerR * Math.cos(angle)}
                       y2={outerR * Math.sin(angle)}
-                      stroke={isMajor ? theme.accentLight : theme.secondary}
-                      strokeOpacity={isMajor ? 0.62 : 0.24}
-                      strokeWidth={isMajor ? 1.5 : 0.85}
+                      stroke={isMajor ? '#E6B84C' : '#38BDF8'}
+                      strokeOpacity={isMajor ? 0.56 : 0.22}
+                      strokeWidth={isMajor ? 1.4 : 0.8}
                       strokeLinecap="round"
                     />
                   );
@@ -1089,9 +1169,9 @@ export function RobotTracker() {
                   cy="0"
                   r={showOrbital ? '150' : '128'}
                   fill="none"
-                  stroke={theme.accent}
-                  strokeOpacity={showOrbital ? '0.48' : '0.32'}
-                  strokeWidth={showOrbital ? '2' : '1.4'}
+                  stroke="#E6B84C"
+                  strokeOpacity={showOrbital ? '0.44' : '0.28'}
+                  strokeWidth={showOrbital ? '1.8' : '1.25'}
                   strokeDasharray="88 32 46 28 118 38"
                   strokeLinecap="round"
                 />
@@ -1101,8 +1181,8 @@ export function RobotTracker() {
                     cy="0"
                     r="134"
                     fill="none"
-                    stroke={theme.secondary}
-                    strokeOpacity="0.38"
+                    stroke="#38BDF8"
+                    strokeOpacity="0.34"
                     strokeWidth="1.1"
                     strokeDasharray="16 20"
                   />
@@ -1114,20 +1194,20 @@ export function RobotTracker() {
                   <g transform="translate(-168, 0)">
                     <polygon
                       points="0,-9 9,0 0,9 -9,0"
-                      fill={theme.bgDeep}
-                      stroke={theme.accentLight}
-                      strokeWidth="1.5"
+                      fill="url(#mkTitanium)"
+                      stroke="#E6B84C"
+                      strokeWidth="1.3"
                     />
-                    <circle cx="0" cy="0" r="2.8" fill={theme.accentSoft} />
+                    <circle cx="0" cy="0" r="2.8" fill="#7DD3FC" filter="url(#mkEyeBloom)" />
                   </g>
                   <g transform="translate(168, 0)">
                     <polygon
                       points="0,-9 9,0 0,9 -9,0"
-                      fill={theme.bgDeep}
-                      stroke={theme.accentLight}
-                      strokeWidth="1.5"
+                      fill="url(#mkTitanium)"
+                      stroke="#E6B84C"
+                      strokeWidth="1.3"
                     />
-                    <circle cx="0" cy="0" r="2.8" fill={theme.accentSoft} />
+                    <circle cx="0" cy="0" r="2.8" fill="#7DD3FC" filter="url(#mkEyeBloom)" />
                   </g>
                 </g>
               )}
@@ -1142,7 +1222,7 @@ export function RobotTracker() {
             rx="78"
             ry="14"
             fill="none"
-            stroke={theme.accentLight}
+            stroke="#38BDF8"
             strokeWidth="1.4"
             strokeDasharray="24 14"
             opacity="0.36"
@@ -1153,14 +1233,14 @@ export function RobotTracker() {
             cy="-20"
             r="48"
             fill="none"
-            stroke={theme.accentSoft}
+            stroke="#7DD3FC"
             strokeWidth="1.8"
             opacity="0"
           />
 
           {/* BANKING FLIGHT CHASSIS (Rotates smoothly into turns around 0,0) */}
           <g ref={flightBodyRef} transform="rotate(0)">
-            {/* LOWER BODY: DYNAMIC AIRBORNE LEGS + JET-BOOT THRUSTERS + HIP FEATHERS */}
+            {/* LOWER BODY: 3D MARK 85 GOLD/CRIMSON LEGS + MECHANICAL JOINTS + THRUSTER BOOTS */}
             <g>
               {/* Hip Mechanical Air-Brake Stabilizer Flaps */}
               {!isStealth && (
@@ -1178,11 +1258,16 @@ export function RobotTracker() {
                         >
                           <path
                             d={`M0 -2 L${-reach} 8 L${-reach + 6} 18 L-4 8 Z`}
-                            fill="url(#hiArmor)"
-                            stroke={theme.accentLight}
-                            strokeOpacity={0.78 - idx * 0.14}
-                            strokeWidth="1.15"
+                            fill="url(#mkRedPanel)"
+                            stroke="#090304"
+                            strokeWidth="0.9"
                             strokeLinejoin="round"
+                          />
+                          <path
+                            d={`M-3 0 L${-reach + 4} 8.5`}
+                            stroke="#F5CA5B"
+                            strokeOpacity={0.65 - idx * 0.15}
+                            strokeWidth="0.9"
                           />
                         </g>
                       );
@@ -1202,11 +1287,16 @@ export function RobotTracker() {
                         >
                           <path
                             d={`M0 -2 L${reach} 8 L${reach - 6} 18 L4 8 Z`}
-                            fill="url(#hiArmor)"
-                            stroke={theme.accentLight}
-                            strokeOpacity={0.78 - idx * 0.14}
-                            strokeWidth="1.15"
+                            fill="url(#mkRedPanel)"
+                            stroke="#090304"
+                            strokeWidth="0.9"
                             strokeLinejoin="round"
+                          />
+                          <path
+                            d={`M3 0 L${reach - 4} 8.5`}
+                            stroke="#F5CA5B"
+                            strokeOpacity={0.65 - idx * 0.15}
+                            strokeWidth="0.9"
                           />
                         </g>
                       );
@@ -1215,279 +1305,338 @@ export function RobotTracker() {
                 </>
               )}
 
-              {/* Carbon Sub-Pelvis Exo-Frame */}
+              {/* Dark Titanium Sub-Pelvis Exoskeleton */}
               <path
-                d="M-29 24 H29 L21 50 H-21 Z"
-                fill="url(#hiCarbon)"
-                stroke={theme.secondary}
-                strokeOpacity="0.52"
+                d="M-30 22 H30 L22 52 H-22 Z"
+                fill="url(#mkTitanium)"
+                stroke="#06080C"
                 strokeWidth="1.2"
               />
 
-              {/* LEFT STARK ARMORED LEG + KNEE COWL + JET-BOOT THRUSTER */}
+              {/* LEFT MARK 85 LEG: GOLD THIGH + TITANIUM KNEE + CRIMSON GREAVE + JET BOOT */}
               <g ref={leftLegRef}>
-                <circle cx="-24" cy="40" r="10.5" fill="url(#hiCarbon)" stroke={theme.accent} strokeWidth="1.5" />
-                <line x1="-18" y1="46" x2="-28" y2="128" stroke={theme.secondary} strokeOpacity="0.65" strokeWidth="3.2" strokeLinecap="round" />
+                {/* Hip Ball-Joint & Hydraulic Strut */}
+                <circle cx="-24" cy="40" r="11" fill="url(#mkTitanium)" stroke="#475569" strokeWidth="1.1" />
+                <circle cx="-24" cy="40" r="5" fill="url(#mkSilverBevel)" />
 
-                {/* Sculpted Thigh Armor */}
+                {/* Sculpted Crimson Outer & Inner Thigh Frame */}
                 <path
-                  d="M-38 35 L-11 38 L-15 120 L-33 128 L-48 114 L-47 58 Z"
-                  fill="url(#hiArmor)"
-                  stroke={theme.accent}
-                  strokeOpacity="0.9"
-                  strokeWidth="1.7"
-                  strokeLinejoin="round"
-                />
-                {/* Gold/Accent Quadriceps Trim Plate */}
-                <path
-                  d="M-43 56 L-21 48 L-22 108 L-41 104 Z"
-                  fill="url(#hiStarkGold)"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.58"
+                  d="M-39 34 L-10 38 L-14 121 L-34 129 L-49 114 L-48 56 Z"
+                  fill="url(#mkRedCyl)"
+                  stroke="#120203"
                   strokeWidth="1.1"
                   strokeLinejoin="round"
                 />
+                {/* Machined Silver-Titanium Hip-to-Thigh Trim Seam */}
                 <path
-                  d="M-40 60 L-24 54 L-25 82 L-39 78 Z"
-                  fill="url(#hiSpecular)"
+                  d="M-44 48 L-34 38 L-15 41 L-17 47 L-35 45 L-43 56 Z"
+                  fill="url(#mkSilverBevel)"
+                  stroke="#0F172A"
+                  strokeWidth="0.7"
+                />
+                {/* Iconic Mark 85 Sculpted 24k Gold Quadriceps Plate */}
+                <path
+                  d="M-44 55 L-19 47 L-20 110 L-33 117 L-42 106 Z"
+                  fill="url(#mkGoldCyl)"
+                  stroke="#2B1802"
+                  strokeWidth="1"
+                  strokeLinejoin="round"
+                />
+                {/* Vertical Gold Specular Ridge & Panel Line */}
+                <path
+                  d="M-37 56 L-25 52 L-26 96 L-36 93 Z"
+                  fill="url(#mkGoldSpecular)"
+                />
+                <path
+                  d="M-31 51 L-31 114"
+                  fill="none"
+                  stroke="#422703"
+                  strokeOpacity="0.55"
+                  strokeWidth="0.9"
                 />
 
+                {/* Subtle Energy Conduit */}
                 <path
                   ref={legConduitLeftRef}
-                  d="M-36 56 L-39 116 M-42 152 L-45 216"
+                  d="M-37 58 L-40 116 M-42 152 L-45 216"
                   fill="none"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.82"
-                  strokeWidth="1.4"
+                  stroke="#38BDF8"
+                  strokeOpacity="0.48"
+                  strokeWidth="1.1"
                   strokeDasharray="8 6"
                   strokeLinecap="round"
                 />
 
-                {/* Hydraulic Knee Joint + Angular Mk.85 Knee Cowl */}
-                <circle cx="-35" cy="134" r="11.5" fill="url(#hiCarbon)" stroke={theme.accentLight} strokeWidth="1.6" />
-                <circle cx="-35" cy="134" r="4.5" fill={theme.accent} fillOpacity="0.9" />
+                {/* Mechanical Titanium Knee Joint + Gold Diamond Knee Cowl */}
+                <circle cx="-35" cy="134" r="12" fill="url(#mkTitanium)" stroke="#090D14" strokeWidth="1.2" />
+                <circle cx="-35" cy="134" r="6" fill="url(#mkSilverBevel)" />
                 <path
-                  d="M-47 126 L-35 112 L-23 126 L-26 144 L-35 151 L-44 144 Z"
-                  fill="url(#hiStarkGold)"
-                  stroke={theme.accentLight}
-                  strokeWidth="1.5"
+                  d="M-47 125 L-35 111 L-23 125 L-26 144 L-35 151 L-44 144 Z"
+                  fill="url(#mkGoldDome)"
+                  stroke="#2A1802"
+                  strokeWidth="1.05"
                   strokeLinejoin="round"
                 />
                 <polygon
-                  points="-35,118 -29,130 -35,144 -41,130"
-                  fill="url(#hiArmor)"
-                  stroke={theme.accentSoft}
-                  strokeOpacity="0.55"
+                  points="-35,117 -28,129 -35,143 -42,129"
+                  fill="url(#mkGoldSpecular)"
+                />
+                <path
+                  d="M-43 127 L-35 121 L-27 127"
+                  fill="none"
+                  stroke="#422703"
+                  strokeOpacity="0.7"
                   strokeWidth="0.9"
                 />
 
                 {/* Sleek Calf Air-Brake Flap */}
                 <path
                   d="M-50 150 L-61 164 L-57 192 L-49 182 Z"
-                  fill="url(#hiArmor)"
-                  stroke={theme.accentLight}
-                  strokeWidth="1.2"
+                  fill="url(#mkRedDeep)"
+                  stroke="#120203"
+                  strokeWidth="0.9"
                   strokeLinejoin="round"
                 />
 
-                {/* Sculpted Lower Greave & Shin Crest */}
+                {/* Sculpted Metallic Crimson Lower Greave & Gold Side Accent */}
                 <path
-                  d="M-50 144 L-23 146 L-27 224 L-41 233 L-54 222 L-55 168 Z"
-                  fill="url(#hiArmor)"
-                  stroke={theme.accent}
-                  strokeOpacity="0.9"
-                  strokeWidth="1.7"
+                  d="M-50 144 L-23 146 L-27 224 L-41 234 L-55 222 L-56 168 Z"
+                  fill="url(#mkRedCyl)"
+                  stroke="#120203"
+                  strokeWidth="1.1"
                   strokeLinejoin="round"
                 />
+                {/* Specular Curved Shin Ridge */}
                 <path
-                  d="M-46 154 L-31 154 L-33 216 L-45 214 Z"
-                  fill="url(#hiBevel)"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.45"
-                  strokeWidth="1"
+                  d="M-45 152 L-32 152 L-34 218 L-45 215 Z"
+                  fill="url(#mkSpecular)"
                 />
-                <circle cx="-41" cy="232" r="8" fill="url(#hiCarbon)" stroke={theme.accentLight} strokeWidth="1.5" />
+                {/* Subtle Gold Calf Accent Line (as in Mark 85 reference) */}
+                <path
+                  d="M-52 174 L-46 184 L-46 196 L-53 186 Z"
+                  fill="url(#mkGoldCyl)"
+                />
+                {/* Titanium Ankle Joint */}
+                <circle cx="-41" cy="232" r="8.5" fill="url(#mkTitanium)" stroke="#334155" strokeWidth="1" />
+                <circle cx="-41" cy="232" r="3.5" fill="url(#mkSilverBevel)" />
 
-                {/* Angular Mk.85 Repulsor Flight Boot */}
+                {/* Sculpted Crimson & Gold Mark 85 Flight Boot */}
                 <path
-                  d="M-52 232 L-30 232 L-25 250 L-36 258 L-66 256 L-65 245 Z"
-                  fill="url(#hiStarkGold)"
-                  stroke={theme.accentLight}
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-                <path d="M-59 246 L-33 246" stroke={theme.accentSoft} strokeOpacity="0.65" strokeWidth="1.1" />
-                {/* Jet-Boot Thruster Flame */}
-                <path
-                  ref={leftBootPlumeRef}
-                  d="M-12 0 L-5 32 L0 42 L5 32 L12 0 Z"
-                  transform="translate(-46, 258)"
-                  fill="url(#hiBootThruster)"
-                />
-              </g>
-
-              {/* RIGHT STARK ARMORED LEG + KNEE COWL + JET-BOOT THRUSTER */}
-              <g ref={rightLegRef}>
-                <circle cx="24" cy="40" r="10.5" fill="url(#hiCarbon)" stroke={theme.accent} strokeWidth="1.5" />
-                <line x1="17" y1="46" x2="26" y2="130" stroke={theme.secondary} strokeOpacity="0.65" strokeWidth="3.2" strokeLinecap="round" />
-
-                <path
-                  d="M11 38 L38 35 L46 58 L47 116 L31 128 L15 120 Z"
-                  fill="url(#hiArmor)"
-                  stroke={theme.accent}
-                  strokeOpacity="0.9"
-                  strokeWidth="1.7"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M21 48 L43 56 L40 105 L21 108 Z"
-                  fill="url(#hiStarkGold)"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.58"
+                  d="M-53 232 L-29 232 L-24 250 L-36 258 L-67 256 L-65 244 Z"
+                  fill="url(#mkRedBody)"
+                  stroke="#140203"
                   strokeWidth="1.1"
                   strokeLinejoin="round"
                 />
                 <path
-                  d="M24 54 L40 60 L38 78 L24 82 Z"
-                  fill="url(#hiSpecular)"
+                  d="M-50 235 L-33 235 L-30 245 L-58 245 Z"
+                  fill="url(#mkSpecular)"
                 />
+                <path d="M-59 247 L-32 247" stroke="#E6B84C" strokeOpacity="0.65" strokeWidth="1.1" />
+                {/* Jet-Boot Electric Blue Plasma Thruster Flame */}
+                <path
+                  ref={leftBootPlumeRef}
+                  d="M-11 0 L-5 30 L0 42 L5 30 L11 0 Z"
+                  transform="translate(-46, 258)"
+                  fill="url(#mkBootThruster)"
+                  filter="url(#mkEyeBloom)"
+                />
+              </g>
+
+              {/* RIGHT MARK 85 LEG: GOLD THIGH + TITANIUM KNEE + CRIMSON GREAVE + JET BOOT */}
+              <g ref={rightLegRef}>
+                <circle cx="24" cy="40" r="11" fill="url(#mkTitanium)" stroke="#475569" strokeWidth="1.1" />
+                <circle cx="24" cy="40" r="5" fill="url(#mkSilverBevel)" />
 
                 <path
-                  ref={legConduitRightRef}
-                  d="M35 56 L37 116 M40 154 L43 218"
-                  fill="none"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.82"
-                  strokeWidth="1.4"
-                  strokeDasharray="8 6"
-                  strokeLinecap="round"
-                />
-
-                <circle cx="33" cy="136" r="11.5" fill="url(#hiCarbon)" stroke={theme.accentLight} strokeWidth="1.6" />
-                <circle cx="33" cy="136" r="4.5" fill={theme.accent} fillOpacity="0.9" />
-                <path
-                  d="M21 128 L33 114 L45 128 L42 146 L33 153 L24 146 Z"
-                  fill="url(#hiStarkGold)"
-                  stroke={theme.accentLight}
-                  strokeWidth="1.5"
+                  d="M10 38 L39 34 L48 56 L49 116 L31 129 L14 120 Z"
+                  fill="url(#mkRedCyl)"
+                  stroke="#120203"
+                  strokeWidth="1.1"
                   strokeLinejoin="round"
                 />
-                <polygon
-                  points="33,120 39,132 33,146 27,132"
-                  fill="url(#hiArmor)"
-                  stroke={theme.accentSoft}
+                <path
+                  d="M44 48 L34 38 L15 41 L17 47 L35 45 L43 56 Z"
+                  fill="url(#mkSilverBevel)"
+                  stroke="#0F172A"
+                  strokeWidth="0.7"
+                />
+                <path
+                  d="M19 47 L44 55 L41 106 L31 117 L20 110 Z"
+                  fill="url(#mkGoldCyl)"
+                  stroke="#2B1802"
+                  strokeWidth="1"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M25 52 L37 56 L36 93 L26 96 Z"
+                  fill="url(#mkGoldSpecular)"
+                />
+                <path
+                  d="M31 51 L31 114"
+                  fill="none"
+                  stroke="#422703"
                   strokeOpacity="0.55"
                   strokeWidth="0.9"
                 />
 
-                {/* Sleek Calf Air-Brake Flap */}
+                <path
+                  ref={legConduitRightRef}
+                  d="M36 58 L38 116 M40 154 L43 218"
+                  fill="none"
+                  stroke="#38BDF8"
+                  strokeOpacity="0.48"
+                  strokeWidth="1.1"
+                  strokeDasharray="8 6"
+                  strokeLinecap="round"
+                />
+
+                <circle cx="33" cy="136" r="12" fill="url(#mkTitanium)" stroke="#090D14" strokeWidth="1.2" />
+                <circle cx="33" cy="136" r="6" fill="url(#mkSilverBevel)" />
+                <path
+                  d="M21 127 L33 113 L45 127 L42 146 L33 153 L24 146 Z"
+                  fill="url(#mkGoldDome)"
+                  stroke="#2A1802"
+                  strokeWidth="1.05"
+                  strokeLinejoin="round"
+                />
+                <polygon
+                  points="33,119 40,131 33,145 26,131"
+                  fill="url(#mkGoldSpecular)"
+                />
+                <path
+                  d="M25 129 L33 123 L41 129"
+                  fill="none"
+                  stroke="#422703"
+                  strokeOpacity="0.7"
+                  strokeWidth="0.9"
+                />
+
                 <path
                   d="M48 152 L59 166 L55 194 L47 184 Z"
-                  fill="url(#hiArmor)"
-                  stroke={theme.accentLight}
-                  strokeWidth="1.2"
+                  fill="url(#mkRedDeep)"
+                  stroke="#120203"
+                  strokeWidth="0.9"
                   strokeLinejoin="round"
                 />
 
                 <path
-                  d="M22 146 L48 144 L53 170 L51 226 L38 236 L26 226 Z"
-                  fill="url(#hiArmor)"
-                  stroke={theme.accent}
-                  strokeOpacity="0.9"
-                  strokeWidth="1.7"
+                  d="M22 146 L49 144 L54 170 L52 226 L38 236 L26 226 Z"
+                  fill="url(#mkRedCyl)"
+                  stroke="#120203"
+                  strokeWidth="1.1"
                   strokeLinejoin="round"
                 />
                 <path
-                  d="M30 154 L45 154 L44 216 L32 216 Z"
-                  fill="url(#hiBevel)"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.45"
-                  strokeWidth="1"
+                  d="M31 152 L44 152 L43 218 L32 215 Z"
+                  fill="url(#mkSpecular)"
                 />
-                <circle cx="38" cy="236" r="8" fill="url(#hiCarbon)" stroke={theme.accentLight} strokeWidth="1.5" />
+                <path
+                  d="M50 175 L44 185 L44 197 L51 187 Z"
+                  fill="url(#mkGoldCyl)"
+                />
+                <circle cx="38" cy="236" r="8.5" fill="url(#mkTitanium)" stroke="#334155" strokeWidth="1" />
+                <circle cx="38" cy="236" r="3.5" fill="url(#mkSilverBevel)" />
 
                 <path
-                  d="M27 236 L49 236 L62 247 L62 258 L32 260 L23 252 Z"
-                  fill="url(#hiStarkGold)"
-                  stroke={theme.accentLight}
-                  strokeWidth="1.6"
+                  d="M26 236 L50 236 L63 247 L62 258 L32 260 L22 252 Z"
+                  fill="url(#mkRedBody)"
+                  stroke="#140203"
+                  strokeWidth="1.1"
                   strokeLinejoin="round"
                 />
-                <path d="M31 248 L56 248" stroke={theme.accentSoft} strokeOpacity="0.65" strokeWidth="1.1" />
+                <path
+                  d="M30 239 L47 239 L55 247 L28 247 Z"
+                  fill="url(#mkSpecular)"
+                />
+                <path d="M31 249 L56 249" stroke="#E6B84C" strokeOpacity="0.65" strokeWidth="1.1" />
                 <path
                   ref={rightBootPlumeRef}
-                  d="M-12 0 L-5 32 L0 42 L5 32 L12 0 Z"
+                  d="M-11 0 L-5 30 L0 42 L5 30 L11 0 Z"
                   transform="translate(42, 261)"
-                  fill="url(#hiBootThruster)"
+                  fill="url(#mkBootThruster)"
+                  filter="url(#mkEyeBloom)"
                 />
               </g>
 
-              {/* Sculpted Mk.85 Pelvic Belt & V-Cut Armor */}
+              {/* Sculpted Mark 85 Crimson & Silver-Trim Pelvic Belt */}
               <path
                 d="M-36 12 L-16 17 H16 L36 12 L42 32 L17 50 H-17 L-42 32 Z"
-                fill="url(#hiArmor)"
-                stroke={theme.accent}
-                strokeOpacity="0.92"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M-32 16 L-15 21 H15 L32 16 L24 29 L0 48 L-24 29 Z"
-                fill="url(#hiStarkGold)"
-                stroke={theme.accentLight}
-                strokeOpacity="0.72"
+                fill="url(#mkRedPanel)"
+                stroke="#140203"
                 strokeWidth="1.2"
                 strokeLinejoin="round"
               />
+              {/* Silver-Titanium Pelvic Trim Straps */}
+              <path
+                d="M-34 15 L-16 21 L-24 31 L-39 27 Z"
+                fill="url(#mkSilverBevel)"
+                stroke="#0F172A"
+                strokeWidth="0.7"
+              />
+              <path
+                d="M34 15 L16 21 L24 31 L39 27 Z"
+                fill="url(#mkSilverBevel)"
+                stroke="#0F172A"
+                strokeWidth="0.7"
+              />
               <polygon
-                points="0,22 10,32 0,46 -10,32"
-                fill="url(#hiArmor)"
-                stroke={theme.accentSoft}
-                strokeOpacity="0.6"
+                points="0,19 13,30 0,48 -13,30"
+                fill="url(#mkRedCyl)"
+                stroke="#2E0205"
                 strokeWidth="1"
+              />
+              <polygon
+                points="0,22 7,30 0,41 -7,30"
+                fill="url(#mkSpecular)"
               />
             </g>
 
-            {/* Segmented Stark Abdominal Armor & Lateral Carbon Ribs */}
+            {/* Segmented Mark 85 Abdominal Armor & Titanium Rib Matrix */}
             <path
-              d="M-27 -11 H27 L22 22 H-22 Z"
-              fill="url(#hiCarbon)"
-              stroke={theme.secondary}
-              strokeOpacity="0.58"
-              strokeWidth="1.3"
-            />
-            <path
-              d="M-19 -8 H19 L15 0 H-15 Z"
-              fill="url(#hiStarkGold)"
-              stroke={theme.accentLight}
-              strokeOpacity="0.68"
+              d="M-29 -12 H29 L23 22 H-23 Z"
+              fill="url(#mkTitanium)"
+              stroke="#080A0F"
               strokeWidth="1.1"
             />
+            {/* Sculpted Crimson Abdominal Plates with Metallic Rim Highlights */}
             <path
-              d="M-17 2 H17 L13 10 H-13 Z"
-              fill="url(#hiStarkGold)"
-              stroke={theme.accentLight}
-              strokeOpacity="0.65"
-              strokeWidth="1.1"
+              d="M-20 -9 H20 L16 -1 H-16 Z"
+              fill="url(#mkRedCyl)"
+              stroke="#1A0204"
+              strokeWidth="0.9"
             />
             <path
-              d="M-14 12 H14 L10 19 H-10 Z"
-              fill="url(#hiArmor)"
-              stroke={theme.accent}
-              strokeOpacity="0.7"
-              strokeWidth="1.1"
+              d="M-18 1 H18 L14 9 H-14 Z"
+              fill="url(#mkRedCyl)"
+              stroke="#1A0204"
+              strokeWidth="0.9"
             />
-            <line x1="-32" y1="-9" x2="-27" y2="23" stroke={theme.secondary} strokeWidth="2.8" strokeLinecap="round" />
-            <line x1="32" y1="-9" x2="27" y2="23" stroke={theme.secondary} strokeWidth="2.8" strokeLinecap="round" />
-            <line x1="-25" y1="-2" x2="-19" y2="-2" stroke={theme.accent} strokeOpacity="0.6" strokeWidth="1.4" />
-            <line x1="25" y1="-2" x2="19" y2="-2" stroke={theme.accent} strokeOpacity="0.6" strokeWidth="1.4" />
-            <line x1="-24" y1="8" x2="-17" y2="8" stroke={theme.accent} strokeOpacity="0.6" strokeWidth="1.4" />
-            <line x1="24" y1="8" x2="17" y2="8" stroke={theme.accent} strokeOpacity="0.6" strokeWidth="1.4" />
+            <path
+              d="M-15 11 H15 L11 19 H-11 Z"
+              fill="url(#mkRedCyl)"
+              stroke="#1A0204"
+              strokeWidth="0.9"
+            />
+            {/* Center Vertical Ab Line & Specular Sheen */}
+            <line x1="0" y1="-9" x2="0" y2="18" stroke="#180204" strokeWidth="1.1" />
+            <path d="M-12 -7 H-2 V16 H-9 Z" fill="url(#mkSpecular)" opacity="0.55" />
+
+            {/* Titanium Ribbed Flanks + Gold Micro-Ribs + Glowing Blue Waist Micro-Nodes */}
+            <line x1="-33" y1="-10" x2="-28" y2="23" stroke="url(#mkSilverBevel)" strokeWidth="2.6" strokeLinecap="round" />
+            <line x1="33" y1="-10" x2="28" y2="23" stroke="url(#mkSilverBevel)" strokeWidth="2.6" strokeLinecap="round" />
+            <line x1="-26" y1="-3" x2="-20" y2="-3" stroke="#E6B84C" strokeOpacity="0.72" strokeWidth="1.4" />
+            <line x1="26" y1="-3" x2="20" y2="-3" stroke="#E6B84C" strokeOpacity="0.72" strokeWidth="1.4" />
+            <line x1="-25" y1="6" x2="-18" y2="6" stroke="#E6B84C" strokeOpacity="0.72" strokeWidth="1.4" />
+            <line x1="25" y1="6" x2="18" y2="6" stroke="#E6B84C" strokeOpacity="0.72" strokeWidth="1.4" />
+            {/* Tiny Blue Waist Accent LEDs (visible in Mark 85 reference) */}
+            <circle cx="-22" cy="14" r="2" fill="url(#mkBlueLED)" filter="url(#mkEyeBloom)" />
+            <circle cx="22" cy="14" r="2" fill="url(#mkBlueLED)" filter="url(#mkEyeBloom)" />
 
             {/* UPPER BODY: BREATHING + DYNAMIC TORSO LEAN AROUND WAIST PIVOT (0, 12) */}
             <g ref={upperBodyRef} transform="translate(0, 12)">
               <g ref={upperLeanRef} transform="rotate(0)">
-                {/* STARK MK.85 BACK NANO-WING THRUSTER BLADES (DEPLOY IN FLIGHT, TUCK AT REST) */}
+                {/* MARK 85 BACK NANO-WING THRUSTER BLADES (DEPLOY IN FLIGHT, TUCK AT REST) */}
                 {(showWings || showOrbital) && (
                   <>
                     <g ref={leftWingGroupRef} transform="translate(-40, -74)">
@@ -1504,10 +1653,9 @@ export function RobotTracker() {
                             >
                               <path
                                 d={`M0 -5 L${-reach * 0.72} -9 L${-reach} -2 L${-reach * 0.85} 7 L-10 6 Z`}
-                                fill="url(#hiFeatherPrimary)"
-                                stroke={theme.accentLight}
-                                strokeOpacity={0.85 - idx * 0.08}
-                                strokeWidth="1.25"
+                                fill="url(#mkFeatherPrimary)"
+                                stroke="#1A0204"
+                                strokeWidth="1"
                                 strokeLinejoin="round"
                               />
                               <line
@@ -1515,9 +1663,9 @@ export function RobotTracker() {
                                 y1="-2"
                                 x2={-reach + 10}
                                 y2="-2"
-                                stroke={theme.accentSoft}
-                                strokeOpacity={0.72 - idx * 0.08}
-                                strokeWidth="1.05"
+                                stroke="#FFE9A3"
+                                strokeOpacity={0.78 - idx * 0.08}
+                                strokeWidth="1"
                                 strokeLinecap="round"
                               />
                             </g>
@@ -1536,10 +1684,9 @@ export function RobotTracker() {
                           >
                             <path
                               d={`M0 -3 L${-reach} -5 L${-reach + 10} 6 L-8 6 Z`}
-                              fill="url(#hiStarkGold)"
-                              stroke={theme.accentLight}
-                              strokeOpacity={0.78 - idx * 0.1}
-                              strokeWidth="1.1"
+                              fill="url(#mkFeatherCovert)"
+                              stroke="#2A1802"
+                              strokeWidth="0.95"
                               strokeLinejoin="round"
                             />
                           </g>
@@ -1561,10 +1708,9 @@ export function RobotTracker() {
                             >
                               <path
                                 d={`M0 -5 L${reach * 0.72} -9 L${reach} -2 L${reach * 0.85} 7 L10 6 Z`}
-                                fill="url(#hiFeatherPrimary)"
-                                stroke={theme.accentLight}
-                                strokeOpacity={0.85 - idx * 0.08}
-                                strokeWidth="1.25"
+                                fill="url(#mkFeatherPrimary)"
+                                stroke="#1A0204"
+                                strokeWidth="1"
                                 strokeLinejoin="round"
                               />
                               <line
@@ -1572,9 +1718,9 @@ export function RobotTracker() {
                                 y1="-2"
                                 x2={reach - 10}
                                 y2="-2"
-                                stroke={theme.accentSoft}
-                                strokeOpacity={0.72 - idx * 0.08}
-                                strokeWidth="1.05"
+                                stroke="#FFE9A3"
+                                strokeOpacity={0.78 - idx * 0.08}
+                                strokeWidth="1"
                                 strokeLinecap="round"
                               />
                             </g>
@@ -1593,10 +1739,9 @@ export function RobotTracker() {
                           >
                             <path
                               d={`M0 -3 L${reach} -5 L${reach - 10} 6 L8 6 Z`}
-                              fill="url(#hiStarkGold)"
-                              stroke={theme.accentLight}
-                              strokeOpacity={0.78 - idx * 0.1}
-                              strokeWidth="1.1"
+                              fill="url(#mkFeatherCovert)"
+                              stroke="#2A1802"
+                              strokeWidth="0.95"
                               strokeLinejoin="round"
                             />
                           </g>
@@ -1622,10 +1767,9 @@ export function RobotTracker() {
                           >
                             <path
                               d={`M0 0 L${-reach} -14 L${-reach + 8} -3 L-4 4 Z`}
-                              fill="url(#hiArmor)"
-                              stroke={theme.accentLight}
-                              strokeOpacity={0.82 - idx * 0.15}
-                              strokeWidth="1.1"
+                              fill="url(#mkRedPanel)"
+                              stroke="#1A0204"
+                              strokeWidth="0.9"
                               strokeLinejoin="round"
                             />
                           </g>
@@ -1646,10 +1790,9 @@ export function RobotTracker() {
                           >
                             <path
                               d={`M0 0 L${reach} -14 L${reach - 8} -3 L4 4 Z`}
-                              fill="url(#hiArmor)"
-                              stroke={theme.accentLight}
-                              strokeOpacity={0.82 - idx * 0.15}
-                              strokeWidth="1.1"
+                              fill="url(#mkRedPanel)"
+                              stroke="#1A0204"
+                              strokeWidth="0.9"
                               strokeLinejoin="round"
                             />
                           </g>
@@ -1661,73 +1804,82 @@ export function RobotTracker() {
 
                 {/* Sculpted Iron Man Mk.85 Upper Torso & Pectoral Chassis */}
                 <path
-                  d="M-58 -84 L-34 -102 H34 L58 -84 L48 -28 L27 -3 H-27 L-48 -28 Z"
-                  fill="url(#hiArmor)"
-                  stroke={theme.accent}
-                  strokeOpacity="0.94"
-                  strokeWidth="1.9"
+                  d="M-58 -84 L-34 -102 H34 L58 -84 L48 -26 L27 -3 H-27 L-48 -26 Z"
+                  fill="url(#mkRedBody)"
+                  stroke="#1A0204"
+                  strokeWidth="1.3"
                   strokeLinejoin="round"
                 />
-                {/* Sculpted Left & Right Pectoral Armor Plates */}
+                {/* Brushed Silver-Titanium Clavicle Armor Straps (Mark 85 signature) */}
                 <path
-                  d="M-50 -78 L-17 -65 L-17 -34 L-42 -35 Z"
-                  fill="url(#hiBevel)"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.54"
-                  strokeWidth="1.15"
+                  d="M-54 -84 L-33 -101 L-24 -97 L-43 -76 Z"
+                  fill="url(#mkSilverBevel)"
+                  stroke="#0F172A"
+                  strokeWidth="0.7"
+                />
+                <path
+                  d="M54 -84 L33 -101 L24 -97 L43 -76 Z"
+                  fill="url(#mkSilverBevel)"
+                  stroke="#0F172A"
+                  strokeWidth="0.7"
+                />
+                {/* Sculpted Left & Right Crimson Pectoral Plates with 3D Specular Curvature */}
+                <path
+                  d="M-51 -77 L-17 -65 L-17 -33 L-43 -34 Z"
+                  fill="url(#mkRedPanel)"
+                  stroke="#2B0206"
+                  strokeWidth="0.9"
                   strokeLinejoin="round"
                 />
                 <path
-                  d="M50 -78 L17 -65 L17 -34 L42 -35 Z"
-                  fill="url(#hiBevel)"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.54"
-                  strokeWidth="1.15"
+                  d="M51 -77 L17 -65 L17 -33 L43 -34 Z"
+                  fill="url(#mkRedPanel)"
+                  stroke="#2B0206"
+                  strokeWidth="0.9"
                   strokeLinejoin="round"
                 />
-                {/* Metallic Pectoral Specular Highlights & Rib Plates */}
-                <path d="M-47 -75 L-22 -66 L-24 -52 L-45 -56 Z" fill="url(#hiSpecular)" />
-                <path d="M47 -75 L22 -66 L24 -52 L45 -56 Z" fill="url(#hiSpecular)" />
+                {/* Pectoral Glossy Specular Reflections */}
+                <path d="M-47 -74 L-22 -66 L-24 -50 L-45 -54 Z" fill="url(#mkSpecular)" />
+                <path d="M47 -74 L22 -66 L24 -50 L45 -54 Z" fill="url(#mkSpecular)" />
+                {/* Lower Lateral Rib Armor & Gold Accents */}
                 <path
-                  d="M-38 -29 L-16 -24 L-18 -10 L-29 -12 Z"
-                  fill="url(#hiStarkGold)"
-                  stroke={theme.accent}
-                  strokeOpacity="0.6"
-                  strokeWidth="1"
+                  d="M-41 -29 L-16 -24 L-19 -9 L-30 -12 Z"
+                  fill="url(#mkTitanium)"
+                  stroke="#0F172A"
+                  strokeWidth="0.9"
                 />
                 <path
-                  d="M38 -29 L16 -24 L18 -10 L29 -12 Z"
-                  fill="url(#hiStarkGold)"
-                  stroke={theme.accent}
-                  strokeOpacity="0.6"
-                  strokeWidth="1"
+                  d="M41 -29 L16 -24 L19 -9 L30 -12 Z"
+                  fill="url(#mkTitanium)"
+                  stroke="#0F172A"
+                  strokeWidth="0.9"
                 />
+                <line x1="-38" y1="-24" x2="-21" y2="-20" stroke="#E6B84C" strokeOpacity="0.75" strokeWidth="1.2" />
+                <line x1="38" y1="-24" x2="21" y2="-20" stroke="#E6B84C" strokeOpacity="0.75" strokeWidth="1.2" />
 
-                {/* Twin Clavicular Air-Intake Vents */}
+                {/* Twin Clavicular Vents + Glowing Blue Shoulder-Port Micro-LEDs */}
                 <polygon
                   points="-39,-90 -21,-85 -25,-75 -43,-80"
-                  fill="url(#hiCarbon)"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.78"
-                  strokeWidth="1.15"
+                  fill="url(#mkTitanium)"
+                  stroke="#475569"
+                  strokeWidth="0.9"
                 />
-                <line x1="-38" y1="-85" x2="-26" y2="-81" stroke={theme.accent} strokeOpacity="0.65" strokeWidth="1" />
+                <circle cx="-41" cy="-82" r="2.2" fill="url(#mkBlueLED)" filter="url(#mkEyeBloom)" />
                 <polygon
                   points="39,-90 21,-85 25,-75 43,-80"
-                  fill="url(#hiCarbon)"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.78"
-                  strokeWidth="1.15"
+                  fill="url(#mkTitanium)"
+                  stroke="#475569"
+                  strokeWidth="0.9"
                 />
-                <line x1="38" y1="-85" x2="26" y2="-81" stroke={theme.accent} strokeOpacity="0.65" strokeWidth="1" />
+                <circle cx="41" cy="-82" r="2.2" fill="url(#mkBlueLED)" filter="url(#mkEyeBloom)" />
 
                 <path
                   ref={conduitLeftRef}
                   d="M-19 -54 L-36 -66 L-50 -75"
                   fill="none"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.82"
-                  strokeWidth="1.4"
+                  stroke="#7DD3FC"
+                  strokeOpacity="0.55"
+                  strokeWidth="1.15"
                   strokeDasharray="7 5"
                   strokeLinecap="round"
                 />
@@ -1735,115 +1887,128 @@ export function RobotTracker() {
                   ref={conduitRightRef}
                   d="M19 -54 L36 -66 L50 -75"
                   fill="none"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.82"
-                  strokeWidth="1.4"
+                  stroke="#7DD3FC"
+                  strokeOpacity="0.55"
+                  strokeWidth="1.15"
                   strokeDasharray="7 5"
                   strokeLinecap="round"
                 />
 
-                {/* Layered Iron Man Shoulder Pauldrons */}
+                {/* Massive Sculpted 3D 24k Gold Iron Man Shoulder Pauldrons */}
+                {/* Left Pauldron */}
                 <path
-                  d="M-80 -86 C-76 -105, -56 -110, -42 -100 L-41 -68 L-70 -59 Z"
-                  fill="url(#hiArmor)"
-                  stroke={theme.accentLight}
-                  strokeWidth="1.7"
+                  d="M-82 -84 C-78 -106, -56 -112, -41 -100 L-40 -66 L-72 -56 Z"
+                  fill="url(#mkGoldDome)"
+                  stroke="#362003"
+                  strokeWidth="1.1"
                   strokeLinejoin="round"
                 />
                 <path
-                  d="M-74 -92 C-66 -104, -52 -106, -44 -99 L-46 -84 L-70 -76 Z"
-                  fill="url(#hiStarkGold)"
-                  stroke={theme.accentSoft}
-                  strokeOpacity="0.65"
-                  strokeWidth="1.05"
-                  strokeLinejoin="round"
+                  d="M-76 -87 C-70 -101, -55 -105, -45 -98 L-48 -78 L-71 -70 Z"
+                  fill="url(#mkGoldSpecular)"
+                />
+                <path
+                  d="M-50 -98 C-46 -88, -46 -76, -50 -67"
+                  fill="none"
+                  stroke="url(#mkSilverBevel)"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
                 />
                 <path
                   d="M-76 -94 L-54 -116 L-45 -100 Z"
-                  fill="url(#hiFeatherCovert)"
-                  stroke={theme.accentSoft}
-                  strokeOpacity="0.72"
-                  strokeWidth="1"
+                  fill="url(#mkRedDeep)"
+                  stroke="#2B0206"
+                  strokeWidth="0.9"
                 />
 
+                {/* Right Pauldron */}
                 <path
-                  d="M80 -86 C76 -105, 56 -110, 42 -100 L41 -68 L70 -59 Z"
-                  fill="url(#hiArmor)"
-                  stroke={theme.accentLight}
-                  strokeWidth="1.7"
+                  d="M82 -84 C78 -106, 56 -112, 41 -100 L40 -66 L72 -56 Z"
+                  fill="url(#mkGoldDome)"
+                  stroke="#362003"
+                  strokeWidth="1.1"
                   strokeLinejoin="round"
                 />
                 <path
-                  d="M74 -92 C66 -104, 52 -106, 44 -99 L46 -84 L70 -76 Z"
-                  fill="url(#hiStarkGold)"
-                  stroke={theme.accentSoft}
-                  strokeOpacity="0.65"
-                  strokeWidth="1.05"
-                  strokeLinejoin="round"
+                  d="M76 -87 C70 -101, 55 -105, 45 -98 L48 -78 L71 -70 Z"
+                  fill="url(#mkGoldSpecular)"
+                />
+                <path
+                  d="M50 -98 C46 -88, 46 -76, 50 -67"
+                  fill="none"
+                  stroke="url(#mkSilverBevel)"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
                 />
                 <path
                   d="M76 -94 L54 -116 L45 -100 Z"
-                  fill="url(#hiFeatherCovert)"
-                  stroke={theme.accentSoft}
-                  strokeOpacity="0.72"
-                  strokeWidth="1"
+                  fill="url(#mkRedDeep)"
+                  stroke="#2B0206"
+                  strokeWidth="0.9"
                 />
 
-                {/* Iconic Stark Inverted-Triangle / Shield Arc Reactor */}
+                {/* Iconic Mark 85 Glowing Electric Blue Inverted-Triangle Arc Reactor */}
                 <g transform="translate(0, -54)">
-                  <circle cx="0" cy="0" r="30" fill="url(#hiReactorGlow)" opacity="0.54" />
-                  <polygon
-                    points="-23,-14 23,-14 15,5 0,22 -15,5"
-                    fill="url(#hiCarbon)"
-                    stroke={theme.accentLight}
-                    strokeWidth="1.9"
+                  {/* Soft Blue Ambient Bounce Light on Chest */}
+                  <circle cx="0" cy="0" r="34" fill="url(#mkReactorAmbient)" opacity="0.72" />
+                  {/* Dark Titanium Recessed Housing */}
+                  <path
+                    d="M-21 -14 Q0 -17 21 -14 Q23 -12 15 5 Q6 20 0 23 Q-6 20 -15 5 Q-23 -12 -21 -14 Z"
+                    fill="url(#mkTitanium)"
+                    stroke="#94A3B8"
+                    strokeOpacity="0.75"
+                    strokeWidth="1.4"
                     strokeLinejoin="round"
                   />
-                  <polygon
-                    points="-17,-10 17,-10 11,3 0,16 -11,3"
-                    fill="none"
-                    stroke={theme.accentSoft}
-                    strokeOpacity="0.78"
-                    strokeWidth="1.2"
+                  {/* Glowing Cyan Inner Rim */}
+                  <path
+                    d="M-16 -10 Q0 -12 16 -10 Q17 -8 11 4 Q4 14 0 17 Q-4 14 -11 4 Q-17 -8 -16 -10 Z"
+                    fill="#041E30"
+                    stroke="#38BDF8"
+                    strokeWidth="1.35"
+                    filter="url(#mkBlueBloom)"
                   />
                   <circle
                     ref={reactorRingRef}
                     cx="0"
-                    cy="-2"
+                    cy="-1"
                     r="11.5"
                     fill="none"
-                    stroke={theme.secondary}
+                    stroke="#7DD3FC"
                     strokeOpacity="0.82"
-                    strokeWidth="1.2"
+                    strokeWidth="1.1"
                     strokeDasharray="5 3"
                   />
                   <g ref={reactorTurbineRef}>
                     {REACTOR_VANES.map((idx) => (
                       <path
                         key={idx}
-                        d="M-1.8 -5 L1.8 -5 L3 -11 L-3 -11 Z"
+                        d="M-1.6 -5 L1.6 -5 L2.8 -10.5 L-2.8 -10.5 Z"
                         transform={`rotate(${idx * 60})`}
-                        fill={theme.accentLight}
-                        fillOpacity="0.88"
+                        fill="#BAE6FD"
+                        fillOpacity="0.92"
                       />
                     ))}
                   </g>
+                  {/* Intense White-Cyan Triangular Mark 85 Core */}
                   <polygon
                     ref={reactorCoreRef}
-                    points="-7,-5 7,-5 0,7"
-                    fill={theme.accentSoft}
-                    stroke={theme.accentLight}
-                    strokeWidth="1.4"
+                    points="-11,-7 11,-7 0,11"
+                    fill="url(#mkReactorCore)"
+                    stroke="#FFFFFF"
+                    strokeWidth="1"
                     strokeLinejoin="round"
+                    filter="url(#mkBlueBloom)"
                   />
+                  <polygon points="-5.5,-4 5.5,-4 0,5.5" fill="#FFFFFF" opacity="0.95" />
                   <circle
                     ref={chestPulseRingRef}
                     cx="0"
                     cy="0"
                     r="18"
                     fill="none"
-                    stroke={theme.accentSoft}
-                    strokeWidth="1.8"
+                    stroke="#7DD3FC"
+                    strokeWidth="2"
                     opacity="0"
                   />
                 </g>
@@ -1852,140 +2017,131 @@ export function RobotTracker() {
                 <g ref={leftCollarFeatherRef} transform="translate(-22, -98)">
                   <path
                     d="M0 0 L-16 -22 L-6 -20 L2 2 Z"
-                    fill="url(#hiArmor)"
-                    stroke={theme.accentLight}
-                    strokeOpacity="0.88"
-                    strokeWidth="1.2"
+                    fill="url(#mkRedPanel)"
+                    stroke="#1A0204"
+                    strokeWidth="0.9"
                     strokeLinejoin="round"
                   />
                 </g>
                 <g ref={rightCollarFeatherRef} transform="translate(22, -98)">
                   <path
                     d="M0 0 L16 -22 L6 -20 L-2 2 Z"
-                    fill="url(#hiArmor)"
-                    stroke={theme.accentLight}
-                    strokeOpacity="0.88"
-                    strokeWidth="1.2"
+                    fill="url(#mkRedPanel)"
+                    stroke="#1A0204"
+                    strokeWidth="0.9"
                     strokeLinejoin="round"
                   />
                 </g>
 
-                {/* Armored Collar Cowl & Articulated Titanium Neck */}
+                {/* Armored Gold Collar Cowl & Articulated Titanium Neck */}
                 <path
                   d="M-32 -102 L-19 -115 H19 L32 -102 L23 -91 H-23 Z"
-                  fill="url(#hiStarkGold)"
-                  stroke={theme.accentLight}
-                  strokeOpacity="0.82"
-                  strokeWidth="1.3"
+                  fill="url(#mkGoldCyl)"
+                  stroke="#362003"
+                  strokeWidth="1"
                   strokeLinejoin="round"
                 />
                 <path
                   d="M-16 -102 L-11 -121 H11 L16 -102 Z"
-                  fill="url(#hiCarbon)"
-                  stroke={theme.secondary}
-                  strokeWidth="1.3"
+                  fill="url(#mkTitanium)"
+                  stroke="#0A0D14"
+                  strokeWidth="1"
                 />
-                <line x1="-12" y1="-111" x2="12" y2="-111" stroke={theme.accent} strokeOpacity="0.7" strokeWidth="1.2" />
-                <line x1="-5" y1="-119" x2="-5" y2="-102" stroke={theme.accentLight} strokeWidth="1.4" />
-                <line x1="5" y1="-119" x2="5" y2="-102" stroke={theme.accentLight} strokeWidth="1.4" />
+                <line x1="-12" y1="-111" x2="12" y2="-111" stroke="#64748B" strokeOpacity="0.65" strokeWidth="1.2" />
+                <line x1="-5" y1="-119" x2="-5" y2="-102" stroke="#94A3B8" strokeWidth="1.2" />
+                <line x1="5" y1="-119" x2="5" y2="-102" stroke="#94A3B8" strokeWidth="1.2" />
 
-                {/* IRON MAN MK.85 CLEAN SCULPTED HELMET, METALLIC FACEPLATE & TRACKING EYES */}
+                {/* IRON MAN MK.85 3D SCULPTED HELMET, GOLD FACEPLATE & GLOWING BLUE LED EYES */}
                 <g ref={headGroupRef} transform="translate(0, -148)">
-                  {/* Stepped Ear Audio-Transducer Pods */}
+                  {/* Stepped Gunmetal Ear Transducer Pods */}
                   <path
                     d="M-32 -12 L-37 -8 L-37 8 L-31 12 Z"
-                    fill="url(#hiCarbon)"
-                    stroke={theme.accentLight}
-                    strokeWidth="1.4"
+                    fill="url(#mkTitanium)"
+                    stroke="#64748B"
+                    strokeWidth="1"
                   />
                   <path
                     d="M32 -12 L37 -8 L37 8 L31 12 Z"
-                    fill="url(#hiCarbon)"
-                    stroke={theme.accentLight}
-                    strokeWidth="1.4"
+                    fill="url(#mkTitanium)"
+                    stroke="#64748B"
+                    strokeWidth="1"
                   />
 
-                  {/* Smooth Domed Outer Armored Helmet Cranium */}
+                  {/* Smooth Domed Metallic Crimson Helmet Cranium */}
                   <path
-                    d="M-27 -27 C-21 -42, -10 -46, 0 -46 C10 -46, 21 -42, 27 -27 L33 -12 L31 10 L19 27 L8 33 H-8 L-19 27 L-31 10 L-33 -12 Z"
-                    fill="url(#hiArmor)"
-                    stroke={theme.accentLight}
-                    strokeOpacity="0.96"
-                    strokeWidth="1.9"
-                    strokeLinejoin="round"
-                  />
-
-                  {/* Signature Luminous Two-Tone Iron Man Faceplate Mask */}
-                  <path
-                    d="M-20 -35 L-10 -22 H10 L20 -35 L25 -14 L22 8 L13 25 L6 30 H-6 L-13 25 L-22 8 L-25 -14 Z"
-                    fill="url(#hiStarkGold)"
-                    stroke={theme.accentSoft}
-                    strokeOpacity="0.88"
-                    strokeWidth="1.35"
-                    strokeLinejoin="round"
-                  />
-                  {/* Metallic Forehead Sheen */}
-                  <path d="M-17 -33 L-9 -24 H9 L17 -33 L12 -39 H-12 Z" fill="url(#hiSpecular)" />
-
-                  {/* Cheekbone & Jaw Armor Panel Lines */}
-                  <path d="M-24 -12 L-16 8 L-10 22" fill="none" stroke="#05070B" strokeOpacity="0.7" strokeWidth="1.3" />
-                  <path d="M24 -12 L16 8 L10 22" fill="none" stroke="#05070B" strokeOpacity="0.7" strokeWidth="1.3" />
-                  <path d="M-19 -34 L-8 -22 H8 L19 -34" fill="none" stroke="#05070B" strokeOpacity="0.65" strokeWidth="1.3" />
-
-                  {/* Deep Dark Visor Eye Trench for High-Contrast Glowing Stark Eyes */}
-                  <path
-                    d="M-25 -12 L-7 -9 L0 -12 L7 -9 L25 -12 L23 5 L8 8 L0 5 L-8 8 L-23 5 Z"
-                    fill="#03060C"
-                    stroke={theme.accentLight}
-                    strokeOpacity="0.65"
+                    d="M-27 -27 C-21 -43, -10 -47, 0 -47 C10 -47, 21 -43, 27 -27 L33 -12 L31 10 L19 27 L8 33 H-8 L-19 27 L-31 10 L-33 -12 Z"
+                    fill="url(#mkRedBody)"
+                    stroke="#1D0103"
                     strokeWidth="1.2"
                     strokeLinejoin="round"
                   />
+                  {/* Helmet Top Specular Crown Glare */}
+                  <path
+                    d="M-18 -38 C-10 -45, 10 -45, 18 -38 L13 -29 H-13 Z"
+                    fill="url(#mkSpecular)"
+                  />
 
-                  {/* Iconic Angled Iron Man Eye Sockets + Moving Glowing Irises */}
+                  {/* Signature Luminous 24k Gold Iron Man Mark 85 Faceplate */}
+                  <path
+                    d="M-20 -35 L-10 -22 H10 L20 -35 L25 -14 L22 8 L13 25 L6 30 H-6 L-13 25 L-22 8 L-25 -14 Z"
+                    fill="url(#mkGoldFace)"
+                    stroke="#382203"
+                    strokeWidth="1"
+                    strokeLinejoin="round"
+                  />
+                  {/* Faceplate Forehead & Cheekbone Specular Highlights */}
+                  <path d="M-17 -33 L-9 -24 H9 L17 -33 L12 -39 H-12 Z" fill="url(#mkGoldSpecular)" />
+                  <path d="M-21 -1 L-11 2 L-9 18 L-18 12 Z" fill="url(#mkGoldSpecular)" opacity="0.65" />
+                  <path d="M21 -1 L11 2 L9 18 L18 12 Z" fill="url(#mkGoldSpecular)" opacity="0.45" />
+
+                  {/* Cheekbone & Jaw Armor Articulation Seams */}
+                  <path d="M-24 -12 L-16 8 L-10 22" fill="none" stroke="#2D1A03" strokeOpacity="0.8" strokeWidth="1.15" />
+                  <path d="M24 -12 L16 8 L10 22" fill="none" stroke="#2D1A03" strokeOpacity="0.8" strokeWidth="1.15" />
+                  <path d="M-19 -34 L-8 -22 H8 L19 -34" fill="none" stroke="#2D1A03" strokeOpacity="0.7" strokeWidth="1.15" />
+
+                  {/* Deep Dark Recessed Visor Eye Cavities */}
+                  <path
+                    d="M-25 -12 L-7 -9 L0 -12 L7 -9 L25 -12 L23 5 L8 8 L0 5 L-8 8 L-23 5 Z"
+                    fill="#04070D"
+                    stroke="#1E293B"
+                    strokeWidth="0.9"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Glowing Cyan-Blue LED Iron Man Eyes + Tracking Core */}
                   <g ref={pupilsGroupRef}>
                     <g ref={leftEyeGroupRef} transform="translate(-14, -3)">
                       <path
-                        d="M-9 -4.5 L8 -2.5 L6.5 4.2 L-7.5 3 Z"
-                        fill={theme.accent}
-                        fillOpacity="0.45"
-                        stroke={theme.accentSoft}
-                        strokeWidth="1.3"
+                        d="M-9.5 -4.2 L8.2 -2.2 L6.5 3.6 L-7.8 2.6 Z"
+                        fill="#0EA5E9"
+                        fillOpacity="0.75"
+                        stroke="#7DD3FC"
+                        strokeWidth="1"
                         strokeLinejoin="round"
+                        filter="url(#mkEyeBloom)"
                       />
-                      <circle
-                        cx="0"
-                        cy="0"
-                        r="3.8"
-                        fill={theme.accentLight}
-                        fillOpacity="0.92"
-                        stroke={theme.accentSoft}
-                        strokeWidth="1.1"
+                      <path
+                        d="M-7.8 -2.8 L6.6 -1.4 L5.2 2.2 L-6.4 1.5 Z"
+                        fill="url(#mkBlueLED)"
                       />
-                      <circle cx="0" cy="0" r="1.9" fill="#FFFFFF" />
-                      <circle cx="-0.9" cy="-0.9" r="0.8" fill="#FFFFFF" />
+                      <ellipse cx="0" cy="-0.3" rx="3.4" ry="1.4" fill="#FFFFFF" />
                     </g>
 
                     <g ref={rightEyeGroupRef} transform="translate(14, -3)">
                       <path
-                        d="M9 -4.5 L-8 -2.5 L-6.5 4.2 L7.5 3 Z"
-                        fill={theme.accent}
-                        fillOpacity="0.45"
-                        stroke={theme.accentSoft}
-                        strokeWidth="1.3"
+                        d="M9.5 -4.2 L-8.2 -2.2 L-6.5 3.6 L7.8 2.6 Z"
+                        fill="#0EA5E9"
+                        fillOpacity="0.75"
+                        stroke="#7DD3FC"
+                        strokeWidth="1"
                         strokeLinejoin="round"
+                        filter="url(#mkEyeBloom)"
                       />
-                      <circle
-                        cx="0"
-                        cy="0"
-                        r="3.8"
-                        fill={theme.accentLight}
-                        fillOpacity="0.92"
-                        stroke={theme.accentSoft}
-                        strokeWidth="1.1"
+                      <path
+                        d="M7.8 -2.8 L-6.6 -1.4 L-5.2 2.2 L6.4 1.5 Z"
+                        fill="url(#mkBlueLED)"
                       />
-                      <circle cx="0" cy="0" r="1.9" fill="#FFFFFF" />
-                      <circle cx="-0.9" cy="-0.9" r="0.8" fill="#FFFFFF" />
+                      <ellipse cx="0" cy="-0.3" rx="3.4" ry="1.4" fill="#FFFFFF" />
                     </g>
                   </g>
 
@@ -1995,123 +2151,122 @@ export function RobotTracker() {
                     y1="-3"
                     x2="7"
                     y2="-3"
-                    stroke={theme.accentSoft}
-                    strokeOpacity="0.52"
-                    strokeWidth="1.1"
+                    stroke="#BAE6FD"
+                    strokeOpacity="0.55"
+                    strokeWidth="1"
                     strokeLinecap="round"
                   />
 
-                  {/* Crisp Stark Jawline & Horizontal Mouth Grille */}
+                  {/* Crisp Mark 85 Jawline & Recessed Titanium Mouth Grille */}
                   <path
                     d="M-10 19 H10 L7 25 H-7 Z"
-                    fill="url(#hiCarbon)"
-                    stroke={theme.accentLight}
-                    strokeOpacity="0.72"
-                    strokeWidth="1"
+                    fill="url(#mkTitanium)"
+                    stroke="#334155"
+                    strokeWidth="0.9"
                     strokeLinejoin="round"
                   />
-                  <line x1="-6" y1="22" x2="6" y2="22" stroke={theme.accentSoft} strokeOpacity="0.65" strokeWidth="1" />
+                  <line x1="-6" y1="22" x2="6" y2="22" stroke="#94A3B8" strokeOpacity="0.75" strokeWidth="1" />
                 </g>
 
-                {/* Composed Right Arm + Repulsor Gauntlet */}
+                {/* Composed Right Arm: 24k Gold Bicep + Crimson/Silver Forearm Gauntlet */}
                 <g ref={offArmRef} transform="translate(56, -76)">
-                  <circle cx="0" cy="0" r="9.5" fill="url(#hiCarbon)" stroke={theme.accent} strokeWidth="1.5" />
-                  <circle cx="0" cy="0" r="3.4" fill={theme.accentLight} />
+                  <circle cx="0" cy="0" r="9.5" fill="url(#mkTitanium)" stroke="#475569" strokeWidth="1" />
+                  <circle cx="0" cy="0" r="3.4" fill="url(#mkSilverBevel)" />
+                  {/* Sculpted 24k Gold Upper Arm (matching Mark 85 image) */}
                   <path
                     d="M-4 4 L5 48 L22 46 L9 -1 Z"
-                    fill="url(#hiArmor)"
-                    stroke={theme.accent}
-                    strokeOpacity="0.88"
-                    strokeWidth="1.4"
+                    fill="url(#mkGoldCyl)"
+                    stroke="#382203"
+                    strokeWidth="1"
                     strokeLinejoin="round"
                   />
                   <path
-                    d="M2 12 L13 10 L17 40 L7 42 Z"
-                    fill="url(#hiStarkGold)"
-                    stroke={theme.accentLight}
-                    strokeOpacity="0.72"
-                    strokeWidth="1"
+                    d="M2 10 L13 8 L17 40 L7 42 Z"
+                    fill="url(#mkGoldSpecular)"
                   />
                   <g ref={offForearmRef} transform="translate(17, 48) rotate(-8)">
-                    <circle cx="0" cy="0" r="7" fill="url(#hiCarbon)" stroke={theme.accentLight} strokeWidth="1.4" />
+                    <circle cx="0" cy="0" r="7.5" fill="url(#mkTitanium)" stroke="#64748B" strokeWidth="1" />
+                    {/* Crimson Forearm Gauntlet */}
                     <path
                       d="M-6 4 L-10 50 L-2 56 L7 5 Z"
-                      fill="url(#hiArmor)"
-                      stroke={theme.accentLight}
-                      strokeOpacity="0.92"
-                      strokeWidth="1.4"
+                      fill="url(#mkRedCyl)"
+                      stroke="#140203"
+                      strokeWidth="1"
                       strokeLinejoin="round"
                     />
+                    {/* Gold & Silver Mark 85 Forearm Chevron Trim */}
                     <path
-                      d="M-3 10 L3 10 L1 46 L-5 46 Z"
-                      fill="url(#hiStarkGold)"
-                      stroke={theme.accentSoft}
-                      strokeOpacity="0.65"
-                      strokeWidth="0.9"
+                      d="M-4 12 L4 11 L2 32 L-5 32 Z"
+                      fill="url(#mkGoldCyl)"
+                      stroke="#382203"
+                      strokeWidth="0.7"
                     />
-                    {/* Glowing Palm Repulsor Node */}
-                    <circle cx="-3" cy="52" r="4" fill={theme.accentSoft} stroke={theme.accentLight} strokeWidth="1.1" />
+                    <path
+                      d="M-6 26 L1 22 L5 26"
+                      fill="none"
+                      stroke="url(#mkSilverBevel)"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                    {/* Glowing Cyan-Blue Palm Repulsor Emitter */}
+                    <circle cx="-3" cy="52" r="4.2" fill="url(#mkReactorCore)" stroke="#7DD3FC" strokeWidth="0.9" filter="url(#mkEyeBloom)" />
                     <path
                       d="M-7 56 L-9 66 M-3 57 L-3 69 M1 56 L3 67"
-                      stroke={theme.accentLight}
-                      strokeWidth="1.7"
+                      stroke="#38BDF8"
+                      strokeOpacity="0.72"
+                      strokeWidth="1.4"
                       strokeLinecap="round"
                     />
                   </g>
                 </g>
 
-                {/* Articulated Left Arm + Repulsor Gauntlet */}
+                {/* Articulated Left Arm: 24k Gold Bicep + Crimson/Gold/Silver Repulsor Gauntlet */}
                 <g ref={shoulderArmRef} transform="translate(-56, -76) rotate(114)">
-                  <circle cx="0" cy="0" r="10.5" fill="url(#hiCarbon)" stroke={theme.accent} strokeWidth="1.7" />
-                  <circle cx="0" cy="0" r="4" fill={theme.accentSoft} />
+                  <circle cx="0" cy="0" r="10.5" fill="url(#mkTitanium)" stroke="#475569" strokeWidth="1.1" />
+                  <circle cx="0" cy="0" r="4" fill="url(#mkSilverBevel)" />
 
                   <path
                     d="M6 -7.5 L50 -5.5 L52 5.5 L6 7.5 Z"
-                    fill="url(#hiArmor)"
-                    stroke={theme.accent}
-                    strokeOpacity="0.92"
-                    strokeWidth="1.5"
+                    fill="url(#mkGoldCyl)"
+                    stroke="#382203"
+                    strokeWidth="1"
                     strokeLinejoin="round"
                   />
                   <path
                     d="M14 -4.5 L44 -3.5 L45 3.5 L14 4.5 Z"
-                    fill="url(#hiStarkGold)"
-                    stroke={theme.accentLight}
-                    strokeOpacity="0.72"
-                    strokeWidth="1"
+                    fill="url(#mkGoldSpecular)"
                   />
-                  <line x1="15" y1="0" x2="45" y2="0" stroke={theme.accentSoft} strokeOpacity="0.65" strokeWidth="1.1" />
+                  <line x1="15" y1="0" x2="45" y2="0" stroke="#784B0A" strokeOpacity="0.55" strokeWidth="0.9" />
 
                   <g ref={forearmGroupRef} transform="translate(54, 0)">
-                    <circle cx="0" cy="0" r="8" fill="url(#hiCarbon)" stroke={theme.accentLight} strokeWidth="1.5" />
-                    <circle cx="0" cy="0" r="3" fill={theme.accentSoft} />
+                    <circle cx="0" cy="0" r="8" fill="url(#mkTitanium)" stroke="#64748B" strokeWidth="1.1" />
+                    <circle cx="0" cy="0" r="3" fill="url(#mkSilverBevel)" />
 
                     {/* Sculpted Mk.85 Repulsor Forearm Gauntlet */}
                     <path
                       d="M5 -7.5 L38 -6 L49 -4 L62 0 L49 5 L38 6 L5 7.5 Z"
-                      fill="url(#hiArmor)"
-                      stroke={theme.accentLight}
-                      strokeWidth="1.6"
+                      fill="url(#mkRedCyl)"
+                      stroke="#140203"
+                      strokeWidth="1.05"
                       strokeLinejoin="round"
                     />
                     <path
                       d="M11 -4.5 L40 -3.5 L48 0 L40 3.5 L11 4.5 Z"
-                      fill="url(#hiStarkGold)"
-                      stroke={theme.accentSoft}
-                      strokeOpacity="0.72"
-                      strokeWidth="0.9"
+                      fill="url(#mkGoldCyl)"
+                      stroke="#382203"
+                      strokeWidth="0.7"
                     />
                     <path
                       d="M40 4.5 L51 8.5 L56 5 L46 2 Z"
-                      fill="url(#hiCarbon)"
-                      stroke={theme.secondary}
-                      strokeOpacity="0.88"
-                      strokeWidth="1.1"
+                      fill="url(#mkTitanium)"
+                      stroke="#94A3B8"
+                      strokeOpacity="0.85"
+                      strokeWidth="0.9"
                       strokeLinejoin="round"
                     />
-                    <line x1="12" y1="0" x2="54" y2="0" stroke={theme.accentSoft} strokeOpacity="0.88" strokeWidth="1.3" />
+                    <line x1="12" y1="0" x2="54" y2="0" stroke="url(#mkSilverBevel)" strokeWidth="1.2" />
 
-                    {/* Palm Repulsor Emitter & Wrist Gyro */}
+                    {/* Glowing Cyan-Blue Palm Repulsor Emitter & Wrist Gyro */}
                     <circle
                       ref={wristGyroRef}
                       cx="0"
@@ -2119,12 +2274,20 @@ export function RobotTracker() {
                       r="10.5"
                       transform="translate(62, 0)"
                       fill="none"
-                      stroke={theme.accentLight}
-                      strokeOpacity="0.72"
+                      stroke="#38BDF8"
+                      strokeOpacity="0.76"
                       strokeWidth="1.2"
                       strokeDasharray="6 4"
                     />
-                    <circle cx="62" cy="0" r="4.2" fill={theme.accentSoft} stroke={theme.accentLight} strokeWidth="1.1" />
+                    <circle
+                      cx="62"
+                      cy="0"
+                      r="4.5"
+                      fill="url(#mkReactorCore)"
+                      stroke="#BAE6FD"
+                      strokeWidth="1"
+                      filter="url(#mkEyeBloom)"
+                    />
 
                     <circle
                       ref={pulseRingRef}
@@ -2132,7 +2295,7 @@ export function RobotTracker() {
                       cy="0"
                       r="10"
                       fill="none"
-                      stroke={theme.accentSoft}
+                      stroke="#7DD3FC"
                       strokeWidth="1.8"
                       opacity="0"
                     />

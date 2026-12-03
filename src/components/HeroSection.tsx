@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
-import { CERTIFICATION, PROFILE, TYPING_ROLES } from '../data/portfolioData';
+import { PROFILE, TYPING_ROLES } from '../data/portfolioData';
 
 const ROLE_TITLE = 'Software Developer';
 const HUD_TICKS = Array.from({ length: 72 }, (_, idx) => idx);
@@ -158,15 +158,6 @@ export function HeroSection() {
           transition={{ duration: 0.6, delay: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="lg:col-span-7 text-center lg:text-left"
         >
-          {/* Availability Status Pill */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(var(--accent-rgb),0.3)] bg-[var(--bg-deep)]/80 px-3.5 py-1.5 text-xs font-medium text-[#E2E8F0] backdrop-blur-md">
-            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
-            <span>Open to Internships &amp; Hands-On Engineering Roles</span>
-          </div>
-
           <p className="mt-4 text-xs sm:text-sm font-medium tracking-wide text-[var(--accent)]">
             {PROFILE.title}
           </p>
@@ -341,34 +332,6 @@ export function HeroSection() {
             transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
             className="relative max-w-full"
           >
-            {/* Floating Credential Chip (Desktop/Tablet) */}
-            <motion.a
-              href="#certification"
-              initial={shouldReduceMotion ? false : { opacity: 0, x: 14 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 1.1, ease: [0.16, 1, 0.3, 1] }}
-              className="hidden sm:flex items-center gap-2 rounded-xl border border-[rgba(var(--accent-rgb),0.38)] bg-[var(--bg-deep)]/90 px-3 py-2 text-xs shadow-[0_14px_30px_-10px_rgba(0,0,0,0.8)] backdrop-blur-md hover:border-[var(--accent)] transition-colors absolute -top-1 -right-2 z-20"
-            >
-              <Award className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" aria-hidden="true" />
-              <span className="font-semibold text-[#F8FAFC] whitespace-nowrap">
-                NPTEL {CERTIFICATION.badge} · {CERTIFICATION.consolidatedScore}
-              </span>
-            </motion.a>
-
-            {/* Floating Tech Stack Chip (Desktop/Tablet) */}
-            <motion.a
-              href="#skills"
-              initial={shouldReduceMotion ? false : { opacity: 0, x: -14 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 1.2, ease: [0.16, 1, 0.3, 1] }}
-              className="hidden sm:flex items-center gap-2 rounded-xl border border-[rgba(var(--secondary-rgb),0.35)] bg-[var(--bg-deep)]/90 px-3 py-2 text-xs shadow-[0_14px_30px_-10px_rgba(0,0,0,0.8)] backdrop-blur-md hover:border-[var(--accent)] transition-colors absolute bottom-2 -left-2 z-20"
-            >
-              <Code2 className="h-3.5 w-3.5 text-[var(--secondary)] shrink-0" aria-hidden="true" />
-              <span className="font-mono text-[11px] font-medium text-[#E2E8F0] whitespace-nowrap">
-                Python · C · C++
-              </span>
-            </motion.a>
-
             <motion.div
               onMouseMove={handlePortraitMove}
               onMouseLeave={handlePortraitLeave}
