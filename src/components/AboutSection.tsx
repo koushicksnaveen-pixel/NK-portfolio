@@ -22,7 +22,7 @@ const STRENGTH_ICONS: Record<string, typeof Lightbulb> = {
 export function AboutSection() {
   return (
     <section id="about" className="relative py-16 sm:py-24 border-t border-[rgba(var(--accent-rgb),0.1)]">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-20">
         {/* About & Areas of Interest Split */}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
           {/* About Narrative in Clean IDE Window Card */}
@@ -62,8 +62,8 @@ export function AboutSection() {
                 <span className="font-mono text-[11px] text-[#94A3B8]">UTF-8</span>
               </div>
 
-              <div className="p-6 sm:p-8">
-                <div className="flex gap-4">
+              <div className="p-5 sm:p-8">
+                <div className="flex gap-3.5 sm:gap-4">
                   {/* Subtle Line Gutter */}
                   <div
                     aria-hidden="true"
@@ -75,7 +75,7 @@ export function AboutSection() {
                     <span>04</span>
                   </div>
 
-                  <p className="text-[16px] leading-[1.75] text-[#CBD5E1]">
+                  <p className="text-[15px] sm:text-[16px] leading-[1.75] text-[#CBD5E1]">
                     {PROFILE.aboutSummary}
                   </p>
                 </div>

@@ -78,7 +78,7 @@ export function ContactSection() {
 
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           {/* Left Column: Direct Details & Social Links */}
-          <SpotlightCard hoverLift={false} className="lg:col-span-5 p-6 sm:p-8">
+          <SpotlightCard hoverLift={false} className="lg:col-span-5 p-5 sm:p-8">
             <div className="space-y-6">
               <div>
                 <h3 className="font-serif text-2xl font-semibold text-[#F4F6FA]">
@@ -179,7 +179,7 @@ export function ContactSection() {
           </SpotlightCard>
 
           {/* Right Column: Contact Form UI */}
-          <SpotlightCard delay={0.08} hoverLift={false} className="lg:col-span-7 p-6 sm:p-8">
+          <SpotlightCard delay={0.08} hoverLift={false} className="lg:col-span-7 p-5 sm:p-8">
             {submitted ? (
               <div className="py-6 space-y-5">
                 <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[rgba(var(--accent-rgb),0.5)] bg-[rgba(var(--accent-rgb),0.15)] text-[var(--accent)]">
@@ -232,11 +232,12 @@ export function ContactSection() {
                     <input
                       id="contact-name"
                       type="text"
+                      autoComplete="name"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Recruiter or Mentor Name"
-                      className="mt-2 w-full rounded-lg border border-[rgba(var(--accent-rgb),0.25)] bg-[var(--bg-deep)]/80 px-4 py-3 text-sm text-[#F4F6FA] placeholder:text-[#64748B] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+                      className="mt-2 w-full rounded-xl border border-[rgba(var(--accent-rgb),0.25)] bg-[var(--bg-deep)]/80 px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
                     />
                   </div>
 
@@ -250,11 +251,12 @@ export function ContactSection() {
                     <input
                       id="contact-email"
                       type="email"
+                      autoComplete="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="mt-2 w-full rounded-lg border border-[rgba(var(--accent-rgb),0.25)] bg-[var(--bg-deep)]/80 px-4 py-3 text-sm text-[#F4F6FA] placeholder:text-[#64748B] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+                      className="mt-2 w-full rounded-xl border border-[rgba(var(--accent-rgb),0.25)] bg-[var(--bg-deep)]/80 px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[var(--accent)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
                     />
                   </div>
                 </div>

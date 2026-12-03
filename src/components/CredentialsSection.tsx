@@ -47,7 +47,7 @@ export function CredentialsSection() {
           <SpotlightCard
             id="education"
             hoverLift={false}
-            className="lg:col-span-5 p-6 sm:p-8"
+            className="lg:col-span-5 p-5 sm:p-8"
           >
             <div className="flex h-full flex-col justify-between">
               <div>
@@ -115,7 +115,7 @@ export function CredentialsSection() {
             id="certification"
             delay={0.08}
             hoverLift={false}
-            className="lg:col-span-7 p-6 sm:p-8"
+            className="lg:col-span-7 p-5 sm:p-8"
           >
             <div className="flex h-full flex-col justify-between">
               <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center">

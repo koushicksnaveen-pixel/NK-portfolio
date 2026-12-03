@@ -77,7 +77,7 @@ export function ThemeSwitcher() {
   }, [open]);
 
   return (
-    <div ref={containerRef} className="fixed bottom-6 left-6 z-40">
+    <div ref={containerRef} className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -87,7 +87,7 @@ export function ThemeSwitcher() {
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             role="menu"
             aria-label="Customize theme and flying robot"
-            className="mb-2.5 w-[332px] max-w-[calc(100vw-3rem)] max-h-[76vh] overflow-y-auto rounded-xl border border-[rgba(var(--accent-rgb),0.35)] bg-[var(--bg-deep)]/95 p-3 shadow-[0_20px_48px_-14px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+            className="mb-2.5 w-[332px] max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-xl border border-[rgba(var(--accent-rgb),0.35)] bg-[var(--bg-deep)]/95 p-3 shadow-[0_20px_48px_-14px_rgba(0,0,0,0.85)] backdrop-blur-xl"
           >
             <p className="px-1.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-[#94A3B8]">
               Interface Theme

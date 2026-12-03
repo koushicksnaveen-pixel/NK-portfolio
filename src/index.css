@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --bg-main: #1B2538;
-  --bg-deep: #131B2B;
-  --bg-card-top: rgba(35, 48, 72, 0.74);
-  --bg-card-bottom: rgba(22, 31, 48, 0.86);
-  --accent: #C9A24D;
-  --accent-light: #E6C677;
-  --accent-soft: #FFF0C2;
-  --accent-rgb: 201, 162, 77;
-  --secondary: #7AA2D4;
-  --secondary-rgb: 122, 162, 212;
+  --bg-main: #121B2E;
+  --bg-deep: #0B111F;
+  --bg-card-top: rgba(25, 37, 62, 0.78);
+  --bg-card-bottom: rgba(13, 20, 36, 0.9);
+  --accent: #D4AF5A;
+  --accent-light: #EBD087;
+  --accent-soft: #FFF3CE;
+  --accent-rgb: 212, 175, 90;
+  --secondary: #7AA7DF;
+  --secondary-rgb: 122, 167, 223;
 }
 
 @theme {
   --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -23,9 +24,14 @@
   html {
     font-family: var(--font-sans);
     background-color: var(--bg-main);
-    color: #F4F6FA;
+    color: #F8FAFC;
     scroll-padding-top: 5.5rem;
+    overflow-x: clip;
     transition: background-color 350ms ease;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   ::selection {
@@ -48,22 +54,25 @@
 
 /* Theme-aware glassmorphism card surface */
 .glass-card {
-  background: linear-gradient(145deg, var(--bg-card-top) 0%, var(--bg-card-bottom) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(var(--accent-rgb), 0.2);
-  box-shadow: 0 20px 44px -24px rgba(5, 10, 20, 0.75);
+  background: linear-gradient(155deg, var(--bg-card-top) 0%, var(--bg-card-bottom) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(var(--accent-rgb), 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 20px 44px -24px rgba(3, 7, 16, 0.8);
   transition:
-    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
     background 350ms ease;
 }
 
 .glass-card:hover {
   border-color: rgba(var(--accent-rgb), 0.48);
   box-shadow:
-    0 24px 48px -22px rgba(5, 10, 20, 0.82),
-    0 0 24px -10px rgba(var(--accent-rgb), 0.24);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 26px 52px -22px rgba(3, 7, 16, 0.88),
+    0 0 28px -10px rgba(var(--accent-rgb), 0.24);
 }
 
 /* Tabular figures for metrics, dates, and scores */
@@ -82,7 +91,7 @@
 
 ::-webkit-scrollbar-thumb {
   background: rgba(var(--accent-rgb), 0.35);
-  border-radius: 4px;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

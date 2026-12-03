@@ -11,6 +11,7 @@ export interface SkillItem {
   category: string;
   levelLabel: string;
   proficiency: number;
+  snippetFile: string;
   codeSnippet: string;
   summary: string;
   highlights: string[];
@@ -32,8 +33,11 @@ export interface ProjectItem {
   id: string;
   title: string;
   repoName: string;
+  category: 'python-ai' | 'systems';
+  language: string;
   description: string;
   techTag: string;
+  highlights: string[];
   githubUrl: string;
 }
 
@@ -71,6 +75,7 @@ export const SKILLS: SkillItem[] = [
     category: 'Primary Language',
     levelLabel: 'Working Knowledge',
     proficiency: 85,
+    snippetFile: 'pipeline.py',
     codeSnippet: 'def solve_pipeline(data):\n  return [transform(x) for x in data]',
     summary:
       'Applied to structured scripting, algorithmic problem-solving, and foundational exploration in Artificial Intelligence and Machine Learning.',
@@ -83,6 +88,7 @@ export const SKILLS: SkillItem[] = [
     category: 'Procedural Core',
     levelLabel: 'Core Foundation',
     proficiency: 80,
+    snippetFile: 'memory.c',
     codeSnippet: 'void swap(int *a, int *b) {\n  int tmp = *a; *a = *b; *b = tmp;\n}',
     summary:
       'Grounded in memory concepts, pointers, control flow, and clean procedural design developed through engineering coursework.',
@@ -95,6 +101,7 @@ export const SKILLS: SkillItem[] = [
     category: 'Object-Oriented Systems',
     levelLabel: 'Working Knowledge',
     proficiency: 78,
+    snippetFile: 'engine.cpp',
     codeSnippet: 'class Engine {\n  public: void run() const;\n};',
     summary:
       'Used for object-oriented architecture, class design, and standard library data handling with maintainable patterns.',
@@ -107,6 +114,7 @@ export const SKILLS: SkillItem[] = [
     category: 'NPTEL Certified',
     levelLabel: 'Elite Certified',
     proficiency: 75,
+    snippetFile: 'cloud.yaml',
     codeSnippet: 'service: cloud-compute\nmodel: IaaS / PaaS / SaaS',
     summary:
       'Completed the 12-week IIT Kharagpur NPTEL curriculum spanning virtualization, cloud service models, and distributed computing.',
@@ -182,27 +190,36 @@ export const PROJECTS: ProjectItem[] = [
     id: 'cars',
     title: 'Cars',
     repoName: 'koushicksnaveen-pixel/Cars',
+    category: 'python-ai',
+    language: 'Python',
     description:
       'Vehicle catalog and management repository structured around clean object modeling, attribute filtering, and interactive user workflows.',
     techTag: 'Python · Object-Oriented Design',
+    highlights: ['Clean object modeling', 'Attribute filtering', 'Interactive user workflows'],
     githubUrl: 'https://github.com/koushicksnaveen-pixel/Cars',
   },
   {
     id: 'train',
     title: 'train',
     repoName: 'koushicksnaveen-pixel/train',
+    category: 'systems',
+    language: 'C / C++',
     description:
       'Railway scheduling and reservation logic project emphasizing structured record handling, route states, and input validation.',
     techTag: 'C / C++ · Structured Logic',
+    highlights: ['Structured record handling', 'Route state management', 'Input validation'],
     githubUrl: 'https://github.com/koushicksnaveen-pixel/train',
   },
   {
     id: 'practice-lab',
     title: 'Python & AI/ML Practice Lab',
     repoName: 'koushicksnaveen-pixel',
+    category: 'python-ai',
+    language: 'Python · C++',
     description:
       'Curated GitHub archive of foundational C, C++, and Python programs alongside ongoing Artificial Intelligence and Machine Learning exercises.',
     techTag: 'Python · C++ · AI/ML Foundations',
+    highlights: ['C, C++ & Python programs', 'AI/ML learning exercises', 'Continuous GitHub practice'],
     githubUrl: 'https://github.com/koushicksnaveen-pixel',
   },
 ];

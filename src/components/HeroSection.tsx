@@ -1,19 +1,66 @@
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
-import { ArrowRight, Download, MapPin } from 'lucide-react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'motion/react';
+import {
+  ArrowRight,
+  Award,
+  Code2,
+  Download,
+  FolderGit2,
+  Github,
+  GraduationCap,
+  Linkedin,
+  Mail,
+  MapPin,
+  Sparkles,
+} from 'lucide-react';
 import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
-import { PROFILE } from '../data/portfolioData';
+import { CERTIFICATION, PROFILE, TYPING_ROLES } from '../data/portfolioData';
 
 const ROLE_TITLE = 'Software Developer';
 const HUD_TICKS = Array.from({ length: 72 }, (_, idx) => idx);
 
+const OVERVIEW_ITEMS = [
+  {
+    label: 'Core Stack',
+    value: 'Python · C · C++',
+    href: '#skills',
+    icon: Code2,
+  },
+  {
+    label: 'Cloud Credential',
+    value: 'NPTEL IIT Kharagpur · Elite',
+    href: '#certification',
+    icon: Award,
+  },
+  {
+    label: 'Academic Track',
+    value: 'B.E. CSE · 4th Semester',
+    href: '#education',
+    icon: GraduationCap,
+  },
+  {
+    label: 'Current Focus',
+    value: 'AI / ML & Internships',
+    href: '#interests',
+    icon: Sparkles,
+  },
+];
+
 /**
- * Hero section displaying S. Naveen Koushick, a refined "Software Developer"
- * showcase directly beneath the name, primary CTAs, and an interactive HUD portrait.
+ * Hero section displaying S. Naveen Koushick, availability status, cycling role
+ * highlights, primary CTAs, interactive HUD portrait, and clickable overview strip.
  */
 export function HeroSection() {
   const { theme } = useTheme();
   const [imageFailed, setImageFailed] = useState(false);
+  const [roleIndex, setRoleIndex] = useState(0);
   const shouldReduceMotion = useReducedMotion();
   const [shutterPhase, setShutterPhase] = useState<'closed' | 'unlocking' | 'open'>(() =>
     shouldReduceMotion ? 'open' : 'closed',
@@ -26,14 +73,22 @@ export function HeroSection() {
       return;
     }
 
-    const t1 = window.setTimeout(() => setShutterPhase('unlocking'), 1120);
-    const t2 = window.setTimeout(() => setShutterPhase('open'), 1520);
+    const t1 = window.setTimeout(() => setShutterPhase('unlocking'), 1050);
+    const t2 = window.setTimeout(() => setShutterPhase('open'), 1420);
 
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       replayTimersRef.current.forEach((id) => window.clearTimeout(id));
     };
+  }, [shouldReduceMotion]);
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+    const interval = window.setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % TYPING_ROLES.length);
+    }, 3000);
+    return () => window.clearInterval(interval);
   }, [shouldReduceMotion]);
 
   const replayPortraitDoors = () => {
@@ -83,71 +138,102 @@ export function HeroSection() {
   return (
     <section
       id="top"
-      className="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-24 lg:pb-28"
+      className="relative overflow-hidden pt-8 pb-14 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24"
     >
       {/* Subtle architectural ambient gradient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-32 right-[-10%] h-[420px] w-[420px] rounded-full bg-[rgba(var(--accent-rgb),0.12)] blur-[120px]"
+        className="pointer-events-none absolute -top-32 right-[-10%] h-[360px] w-[360px] sm:h-[440px] sm:w-[440px] rounded-full bg-[rgba(var(--accent-rgb),0.13)] blur-[120px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 left-[-10%] h-[360px] w-[360px] rounded-full bg-[rgba(var(--secondary-rgb),0.16)] blur-[110px]"
+        className="pointer-events-none absolute -bottom-24 left-[-10%] h-[320px] w-[320px] sm:h-[380px] sm:w-[380px] rounded-full bg-[rgba(var(--secondary-rgb),0.16)] blur-[110px]"
       />
 
-      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+      <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
         {/* Left Column: Editorial Typography & CTAs */}
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.72, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.6, delay: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="lg:col-span-7 text-center lg:text-left"
         >
-          <p className="text-xs sm:text-sm font-medium tracking-wide text-[var(--accent)]">
+          {/* Availability Status Pill */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(var(--accent-rgb),0.3)] bg-[var(--bg-deep)]/80 px-3.5 py-1.5 text-xs font-medium text-[#E2E8F0] backdrop-blur-md">
+            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            <span>Open to Internships &amp; Hands-On Engineering Roles</span>
+          </div>
+
+          <p className="mt-4 text-xs sm:text-sm font-medium tracking-wide text-[var(--accent)]">
             {PROFILE.title}
           </p>
 
           <h1
-            className="mt-4 font-serif font-bold tracking-tight text-[#F4F6FA] leading-[1.08]"
+            className="mt-2.5 font-serif font-bold tracking-tight text-[#F8FAFC] leading-[1.06]"
             style={{
-              fontSize: 'clamp(2.5rem, 4.8vw, 4.1rem)',
+              fontSize: 'clamp(2.25rem, 5vw, 4.15rem)',
               textWrap: 'balance',
             }}
           >
             {PROFILE.name}
           </h1>
 
-          {/* Exclusive "Software Developer" Showcase with Metallic Sheen & Hairline Accent */}
+          {/* Exclusive "Software Developer" Showcase + Animated Role Pill */}
           <div className="mt-4 flex flex-col items-center lg:items-start">
-            <div className="group inline-flex items-center gap-3.5">
-              <motion.span
-                aria-hidden="true"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.55, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
-                className="hidden sm:block h-[1.5px] w-8 origin-left bg-gradient-to-r from-[var(--accent)] to-[var(--accent-light)]"
-              />
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              <div className="group inline-flex items-center gap-3">
+                <motion.span
+                  aria-hidden="true"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.55, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  className="hidden sm:block h-[1.5px] w-7 origin-left bg-gradient-to-r from-[var(--accent)] to-[var(--accent-light)]"
+                />
 
-              <p
-                aria-label={ROLE_TITLE}
-                className="inline-flex flex-wrap justify-center lg:justify-start font-serif text-xl sm:text-2xl font-semibold tracking-[0.04em]"
-              >
-                {ROLE_TITLE.split('').map((char, index) => (
+                <p
+                  aria-label={ROLE_TITLE}
+                  className="inline-flex flex-wrap justify-center lg:justify-start font-serif text-xl sm:text-2xl font-semibold tracking-[0.03em]"
+                >
+                  {ROLE_TITLE.split('').map((char, index) => (
+                    <motion.span
+                      key={`${char}-${index}`}
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: 0.35,
+                        delay: 0.82 + index * 0.022,
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                      className="animate-gold-sheen bg-gradient-to-r from-[var(--accent-light)] via-[var(--accent-soft)] to-[var(--accent)] bg-clip-text text-transparent"
+                    >
+                      {char === ' ' ? '\u00A0' : char}
+                    </motion.span>
+                  ))}
+                </p>
+              </div>
+
+              <span className="hidden sm:inline text-[rgba(var(--accent-rgb),0.45)]" aria-hidden="true">
+                /
+              </span>
+
+              {/* Cycling Focus Role Badge */}
+              <div className="relative inline-flex h-7 items-center overflow-hidden rounded-full border border-[rgba(var(--secondary-rgb),0.3)] bg-[rgba(var(--secondary-rgb),0.1)] px-3 font-mono text-xs font-medium text-[var(--secondary)]">
+                <AnimatePresence mode="wait">
                   <motion.span
-                    key={`${char}-${index}`}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                    key={TYPING_ROLES[roleIndex]}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.35,
-                      delay: 0.88 + index * 0.025,
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                    className="animate-gold-sheen bg-gradient-to-r from-[var(--accent-light)] via-[var(--accent-soft)] to-[var(--accent)] bg-clip-text text-transparent"
+                    exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10 }}
+                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                    className="whitespace-nowrap"
                   >
-                    {char === ' ' ? '\u00A0' : char}
+                    {TYPING_ROLES[roleIndex]}
                   </motion.span>
-                ))}
-              </p>
+                </AnimatePresence>
+              </div>
             </div>
 
             {/* Animated Accent Hairline Underline */}
@@ -155,8 +241,8 @@ export function HeroSection() {
               aria-hidden="true"
               initial={{ scaleX: 0, opacity: 0 }}
               animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ duration: 0.7, delay: 1.1, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-2.5 h-[1px] w-44 sm:w-56 origin-center lg:origin-left bg-gradient-to-r from-[var(--accent)] via-[rgba(var(--accent-rgb),0.7)] to-transparent"
+              transition={{ duration: 0.7, delay: 1.05, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-3 h-[1px] w-44 sm:w-64 origin-center lg:origin-left bg-gradient-to-r from-[var(--accent)] via-[rgba(var(--accent-rgb),0.7)] to-transparent"
             />
           </div>
 
@@ -164,13 +250,48 @@ export function HeroSection() {
             {PROFILE.tagline}
           </p>
 
-          <div className="mt-5 flex items-center justify-center lg:justify-start gap-2 text-sm text-[#94A3B8]">
-            <MapPin className="h-4 w-4 text-[var(--accent)] shrink-0" aria-hidden="true" />
-            <span>{PROFILE.location}</span>
+          {/* Location + Quick Social Row */}
+          <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2.5 text-sm text-[#94A3B8]">
+            <span className="inline-flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-[var(--accent)] shrink-0" aria-hidden="true" />
+              <span>{PROFILE.location}</span>
+            </span>
+
+            <span className="hidden sm:inline h-3.5 w-px bg-[rgba(var(--accent-rgb),0.25)]" aria-hidden="true" />
+
+            <div className="flex items-center gap-2">
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(var(--accent-rgb),0.25)] bg-[var(--bg-deep)]/70 text-[#CBD5E1] hover:border-[var(--accent)] hover:text-[var(--accent-light)] transition-colors"
+              >
+                <Github className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href={PROFILE.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(var(--accent-rgb),0.25)] bg-[var(--bg-deep)]/70 text-[#CBD5E1] hover:border-[var(--accent)] hover:text-[var(--accent-light)] transition-colors"
+              >
+                <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href={PROFILE.emailHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Email"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(var(--accent-rgb),0.25)] bg-[var(--bg-deep)]/70 text-[#CBD5E1] hover:border-[var(--accent)] hover:text-[var(--accent-light)] transition-colors"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
           {/* Primary & Secondary Action Buttons */}
-          <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+          <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-3.5">
             <motion.a
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.98 }}
@@ -178,7 +299,7 @@ export function HeroSection() {
               href={PROFILE.resumePdfPath}
               download="S_Naveen_Koushick_Resume.pdf"
               style={{ boxShadow: `0 12px 28px -12px rgba(${theme.accentRgb}, 0.65)` }}
-              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--bg-deep)] hover:bg-[var(--accent-light)] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-light)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-main)]"
+              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[var(--accent)] px-5 sm:px-6 py-3 text-sm font-semibold text-[var(--bg-deep)] hover:bg-[var(--accent-light)] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-light)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-main)]"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Download Resume</span>
@@ -188,8 +309,19 @@ export function HeroSection() {
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.98 }}
               transition={{ duration: 0.16 }}
+              href="#projects"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[rgba(var(--accent-rgb),0.4)] bg-[var(--bg-deep)]/70 px-5 py-3 text-sm font-semibold text-[#F8FAFC] hover:border-[var(--accent)] hover:bg-[var(--bg-deep)] hover:text-[var(--accent-light)] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <FolderGit2 className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              <span>View Projects</span>
+            </motion.a>
+
+            <motion.a
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ duration: 0.16 }}
               href="#contact"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[rgba(var(--accent-rgb),0.45)] bg-[var(--bg-deep)]/65 px-6 py-3 text-sm font-semibold text-[#F4F6FA] hover:border-[var(--accent)] hover:bg-[var(--bg-deep)] hover:text-[var(--accent-light)] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-5 py-3 text-sm font-semibold text-[#E2E8F0] hover:border-[rgba(var(--accent-rgb),0.5)] hover:text-[var(--accent-light)] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <span>Contact Me</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -201,14 +333,42 @@ export function HeroSection() {
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.65, delay: 0.78, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-5 flex justify-center lg:justify-end"
+          transition={{ duration: 0.65, delay: 0.72, ease: [0.16, 1, 0.3, 1] }}
+          className="lg:col-span-5 flex flex-col items-center lg:items-end"
         >
           <motion.div
             animate={shouldReduceMotion ? undefined : { y: [0, -6, 0] }}
             transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-            className="relative"
+            className="relative max-w-full"
           >
+            {/* Floating Credential Chip (Desktop/Tablet) */}
+            <motion.a
+              href="#certification"
+              initial={shouldReduceMotion ? false : { opacity: 0, x: 14 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 1.1, ease: [0.16, 1, 0.3, 1] }}
+              className="hidden sm:flex items-center gap-2 rounded-xl border border-[rgba(var(--accent-rgb),0.38)] bg-[var(--bg-deep)]/90 px-3 py-2 text-xs shadow-[0_14px_30px_-10px_rgba(0,0,0,0.8)] backdrop-blur-md hover:border-[var(--accent)] transition-colors absolute -top-1 -right-2 z-20"
+            >
+              <Award className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" aria-hidden="true" />
+              <span className="font-semibold text-[#F8FAFC] whitespace-nowrap">
+                NPTEL {CERTIFICATION.badge} · {CERTIFICATION.consolidatedScore}
+              </span>
+            </motion.a>
+
+            {/* Floating Tech Stack Chip (Desktop/Tablet) */}
+            <motion.a
+              href="#skills"
+              initial={shouldReduceMotion ? false : { opacity: 0, x: -14 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 1.2, ease: [0.16, 1, 0.3, 1] }}
+              className="hidden sm:flex items-center gap-2 rounded-xl border border-[rgba(var(--secondary-rgb),0.35)] bg-[var(--bg-deep)]/90 px-3 py-2 text-xs shadow-[0_14px_30px_-10px_rgba(0,0,0,0.8)] backdrop-blur-md hover:border-[var(--accent)] transition-colors absolute bottom-2 -left-2 z-20"
+            >
+              <Code2 className="h-3.5 w-3.5 text-[var(--secondary)] shrink-0" aria-hidden="true" />
+              <span className="font-mono text-[11px] font-medium text-[#E2E8F0] whitespace-nowrap">
+                Python · C · C++
+              </span>
+            </motion.a>
+
             <motion.div
               onMouseMove={handlePortraitMove}
               onMouseLeave={handlePortraitLeave}
@@ -217,7 +377,7 @@ export function HeroSection() {
                   ? undefined
                   : { rotateX, rotateY, transformPerspective: 950 }
               }
-              className="group relative flex items-center justify-center p-9 sm:p-10"
+              className="group relative flex items-center justify-center p-7 sm:p-10"
             >
               {/* Ambient Core Glow */}
               <motion.div
@@ -322,7 +482,6 @@ export function HeroSection() {
                   strokeWidth="1"
                   strokeDasharray="18 28"
                 />
-                {/* Orbital Anchor Nodes */}
                 <circle cx="190" cy="26" r="2.6" fill={theme.accentSoft} />
                 <circle cx="354" cy="190" r="2.2" fill={theme.accent} />
                 <circle cx="190" cy="354" r="2.6" fill={theme.accentSoft} />
@@ -367,7 +526,6 @@ export function HeroSection() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                {/* Diagonal Architectural Micro-Connectors */}
                 <path d="M58 58 L76 76" stroke={theme.accent} strokeOpacity="0.45" strokeWidth="1" />
                 <circle cx="55" cy="55" r="2.2" fill={theme.accentLight} fillOpacity="0.7" />
                 <path d="M322 58 L304 76" stroke={theme.accent} strokeOpacity="0.45" strokeWidth="1" />
@@ -383,10 +541,10 @@ export function HeroSection() {
                 type="button"
                 onClick={replayPortraitDoors}
                 aria-label="Replay portrait software door animation"
-                className="relative rounded-full p-2.5 border border-[rgba(var(--accent-rgb),0.55)] bg-[var(--bg-deep)]/85 shadow-[0_28px_64px_-20px_rgba(0,0,0,0.9)] transition-colors duration-300 group-hover:border-[var(--accent-soft)]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                className="relative rounded-full p-2 sm:p-2.5 border border-[rgba(var(--accent-rgb),0.55)] bg-[var(--bg-deep)]/85 shadow-[0_28px_64px_-20px_rgba(0,0,0,0.9)] transition-colors duration-300 group-hover:border-[var(--accent-soft)]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 {/* Primary Ring + Clipped Portrait Aperture */}
-                <div className="relative h-56 w-56 sm:h-68 sm:w-68 overflow-hidden rounded-full border-[3px] border-[var(--accent)] bg-[var(--bg-main)] shadow-[inset_0_0_24px_rgba(12,18,30,0.65)] transition-colors duration-300 group-hover:border-[var(--accent-light)]">
+                <div className="relative h-52 w-52 sm:h-68 sm:w-68 overflow-hidden rounded-full border-[3px] border-[var(--accent)] bg-[var(--bg-main)] shadow-[inset_0_0_24px_rgba(12,18,30,0.65)] transition-colors duration-300 group-hover:border-[var(--accent-light)]">
                   {!imageFailed ? (
                     <motion.img
                       src={PROFILE.photoPath}
@@ -547,38 +705,36 @@ export function HeroSection() {
         </motion.div>
       </div>
 
-      {/* Software Engineering Overview Strip */}
+      {/* Interactive Software Engineering Overview Strip */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, delay: 1.02, ease: [0.16, 1, 0.3, 1] }}
-        className="relative mx-auto mt-14 max-w-6xl px-4 sm:px-6 lg:px-8"
+        transition={{ duration: 0.55, delay: 0.95, ease: [0.16, 1, 0.3, 1] }}
+        className="relative mx-auto mt-10 sm:mt-14 max-w-6xl px-4 sm:px-6 lg:px-8"
       >
-        <div className="glass-card grid grid-cols-1 divide-y divide-[rgba(var(--accent-rgb),0.15)] rounded-2xl sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-          <div className="p-5 sm:p-6">
-            <p className="font-mono text-xs text-[var(--accent)]">Core Stack</p>
-            <p className="mt-1.5 font-serif text-lg font-semibold text-[#F4F6FA]">
-              Python · C · C++
-            </p>
-          </div>
-          <div className="p-5 sm:p-6">
-            <p className="font-mono text-xs text-[var(--accent)]">Cloud Credential</p>
-            <p className="mt-1.5 font-serif text-lg font-semibold text-[#F4F6FA]">
-              NPTEL IIT Kharagpur · Elite
-            </p>
-          </div>
-          <div className="p-5 sm:p-6">
-            <p className="font-mono text-xs text-[var(--accent)]">Academic Track</p>
-            <p className="mt-1.5 font-serif text-lg font-semibold text-[#F4F6FA]">
-              B.E. CSE · 4th Semester
-            </p>
-          </div>
-          <div className="p-5 sm:p-6">
-            <p className="font-mono text-xs text-[var(--accent)]">Current Focus</p>
-            <p className="mt-1.5 font-serif text-lg font-semibold text-[#F4F6FA]">
-              AI / ML &amp; Internships
-            </p>
-          </div>
+        <div className="glass-card grid grid-cols-1 divide-y divide-[rgba(var(--accent-rgb),0.15)] rounded-2xl sm:grid-cols-2 sm:divide-y-0 sm:gap-px lg:grid-cols-4 lg:divide-x">
+          {OVERVIEW_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <a
+                key={item.label}
+                href={item.href}
+                className="group flex items-start gap-3.5 p-4 sm:p-5 lg:p-6 transition-colors hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
+              >
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[rgba(var(--accent-rgb),0.28)] bg-[var(--bg-deep)]/80 text-[var(--accent)] transition-colors group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)] group-hover:text-[var(--bg-deep)]">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                    {item.label}
+                  </p>
+                  <p className="mt-1 font-serif text-base sm:text-[17px] font-semibold text-[#F8FAFC] group-hover:text-[var(--accent-light)] transition-colors">
+                    {item.value}
+                  </p>
+                </div>
+              </a>
+            );
+          })}
         </div>
       </motion.div>
     </section>
