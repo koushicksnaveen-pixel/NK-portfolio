@@ -84,16 +84,14 @@ export function Navbar() {
       />
 
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
-          scrolled ? 'md:px-4 md:pt-3' : ''
-        }`}
+        className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'md:px-4 md:pt-3' : ''
+          }`}
       >
         <div
-          className={`mx-auto transition-all duration-300 ${
-            scrolled
+          className={`mx-auto transition-all duration-300 ${scrolled
               ? 'max-w-6xl bg-[var(--bg-deep)]/90 backdrop-blur-xl border-b md:border border-[rgba(var(--accent-rgb),0.26)] md:rounded-2xl shadow-[0_18px_40px_-20px_rgba(0,0,0,0.85)]'
               : 'max-w-full bg-[var(--bg-main)]/75 backdrop-blur-md border-b border-[rgba(var(--accent-rgb),0.12)]'
-          }`}
+            }`}
         >
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
             {/* Zone 1: Monogram Crest + Brand Wordmark */}
@@ -125,11 +123,10 @@ export function Navbar() {
                     key={item.href}
                     href={item.href}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative rounded-full px-3 lg:px-3.5 py-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
-                      isActive
+                    className={`relative rounded-full px-3 lg:px-3.5 py-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${isActive
                         ? 'text-[var(--bg-deep)] font-semibold'
                         : 'text-[#CBD5E1] hover:text-[#F8FAFC]'
-                    }`}
+                      }`}
                   >
                     {isActive && (
                       <motion.span
@@ -199,11 +196,10 @@ export function Navbar() {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.2, delay: idx * 0.03 }}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`flex min-h-[46px] items-center justify-between rounded-xl px-3.5 text-base font-medium transition-colors ${
-                        isActive
+                      className={`flex min-h-[46px] items-center justify-between rounded-xl px-3.5 text-base font-medium transition-colors ${isActive
                           ? 'bg-[rgba(var(--accent-rgb),0.16)] text-[var(--accent-light)] border border-[rgba(var(--accent-rgb),0.32)]'
                           : 'text-[#CBD5E1] hover:bg-white/5 hover:text-[#F8FAFC]'
-                      }`}
+                        }`}
                     >
                       <span>{item.label}</span>
                       {isActive && (
